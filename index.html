@@ -231,11 +231,17 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .preco b{display:block;font-size:1.02rem;color:var(--vinho);font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .prior{font-size:.64rem;font-weight:800;letter-spacing:.04em;color:var(--teal);display:inline-flex;align-items:center;gap:4px}
 .destino[data-sel="1"] .prior{color:var(--laranja)}
+.confirmado{background:#E4F7EC;border:1px solid #B7E4C9;border-radius:16px;padding:16px;margin-bottom:8px}
+.confirmado p{font-size:.85rem;color:#146B3C;margin-bottom:12px;line-height:1.5}
+.destinos.travado .destino:nth-child(n+2){filter:blur(6px) saturate(.55);opacity:.8;pointer-events:none;user-select:none}
+.trava-aviso{display:flex;align-items:center;justify-content:center;gap:7px;font-size:.78rem;font-weight:700;color:var(--vinho);margin:10px 0 0;text-align:center}
+@media(max-width:699px){.destinos.travado .destino:nth-child(n+3){display:none}}
 .aviso{font-size:.78rem;border-left:4px solid var(--laranja);padding:3px 0 3px 12px;margin:16px 0 28px;color:var(--suave);line-height:1.5}
 .resumo{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}
 .resumo span{background:rgba(255,255,255,.9);border:1px solid var(--linha);border-radius:99px;font-size:.7rem;font-weight:700;color:var(--vinho);padding:5px 10px}
 .objecao{margin:0 0 24px}
 .objecao h3{font-size:.86rem;font-weight:700;color:var(--vinho);margin-bottom:8px}
+.form .objecao h3{font-size:.84rem}
 .chips-obj{display:flex;flex-wrap:wrap;gap:7px}
 .chips-obj button{background:rgba(255,255,255,.9);border:2px solid var(--linha);border-radius:99px;padding:9px 13px;font-size:.76rem;font-weight:600;color:var(--vinho);transition:all .16s;min-height:40px}
 .chips-obj button:hover{border-color:rgba(255,106,0,.5)}
@@ -467,16 +473,25 @@ async function inserirNoBanco(tabela, dados){
   try{
     /* Sem ON CONFLICT: com RLS, "on conflict" precisa de policy de SELECT no anon
        (que não existe de propósito) e o insert é barrado com erro 42501. */
-    const r = await fetch(`${base}/rest/v1/${tabela}`, {
-      method:"POST", headers: cab, body: JSON.stringify(dados), signal: ctrl.signal
-    });
-    if(r.status === 409) return null;        // já gravado numa tentativa anterior
-    if(!r.ok){
-      const corpo = await r.text().catch(()=> "");
-      console.warn("[Boraê] falha ao gravar em " + tabela + " — HTTP " + r.status, corpo);
+    const corpo = Object.assign({}, dados);
+    for(let tentativa = 0; tentativa < 3; tentativa++){
+      const r = await fetch(`${base}/rest/v1/${tabela}`, {
+        method:"POST", headers: cab, body: JSON.stringify(corpo), signal: ctrl.signal
+      });
+      if(r.status === 409) return null;      // já gravado numa tentativa anterior
+      if(r.ok) return null;
+      const texto = await r.text().catch(()=> "");
+      /* coluna nova no código e ausente no banco: remove e tenta de novo */
+      const m = texto.match(/Could not find the '([a-z0-9_]+)' column/i) || texto.match(/column "([a-z0-9_]+)"/i);
+      if(r.status === 400 && m && Object.prototype.hasOwnProperty.call(corpo, m[1])){
+        console.warn("[Boraê] coluna ausente no banco, reenviando sem ela: " + m[1]);
+        delete corpo[m[1]];
+        continue;
+      }
+      console.warn("[Boraê] falha ao gravar em " + tabela + " — HTTP " + r.status, texto);
       throw new Error("db"+r.status);
     }
-    return null;
+    throw new Error("db400");
   } finally { clearTimeout(t); }
 }
 
@@ -816,7 +831,7 @@ const estado = Object.assign({
   utm: {}, attribution: {}, eventos: [], enviado: null
 }, loja.ler("sessionStorage", CHAVE) || {});
 const salvar = () => loja.gravar("sessionStorage", CHAVE, estado);
-const rascunho = {nome:"", telefone:"", email:"", consentimento:false};
+const rascunho = {nome:"", telefone:"", email:"", marketing:false};
 let enviando = false, timerPreparo = null;
 
 function capturarUtms(){
@@ -1126,20 +1141,16 @@ function anelSVG(pct){
 function cardDestino(d){
   const det = DESTINOS[d.k], f = CONFIG.imagens[d.k] || {alt:det.nome, cena:det.cena};
   const src = f.url || ilustracao(d.k);
-  const sel = estado.prioridade === d.k;
-  return `<article class="destino" data-k="${d.k}" data-sel="${sel?1:0}">
-    <button type="button" class="destino-btn" data-escolher="${d.k}" aria-pressed="${sel}">
-      <span class="foto"><span class="match"><i></i>${d.pct}% match</span>
-        <img src="${esc(src)}" alt="${esc(f.alt)}" width="400" height="300" loading="lazy" decoding="async"></span>
-      <span class="txt">
-        <span class="nome">${esc(det.nome)}</span>
-        <span class="desc">${esc(det.desc)}</span>
-        <span class="rodape-card">
-          <span class="preco">a partir de<b>R$ ${det.preco}</b>por pessoa · ${det.dias===1?"bate e volta":"com pernoite"}</span>
-          <span class="prior">${sel?'✓ Sua prioridade':'Escolher'}</span>
-        </span>
+  return `<article class="destino" data-k="${d.k}">
+    <span class="foto"><span class="match"><i></i>${d.pct}% match</span>
+      <img src="${esc(src)}" alt="${esc(f.alt)}" width="400" height="300" loading="lazy" decoding="async"></span>
+    <span class="txt">
+      <span class="nome">${esc(det.nome)}</span>
+      <span class="desc">${esc(det.desc)}</span>
+      <span class="rodape-card">
+        <span class="preco">a partir de<b>R$ ${det.preco}</b>por pessoa · ${det.dias===1?"bate e volta":"com pernoite"}</span>
       </span>
-    </button>
+    </span>
   </article>`;
 }
 function telaResultado(app){
@@ -1147,24 +1158,61 @@ function telaResultado(app){
   const pax = q.passageiros;
   const embarque = r.embarque==="outra" ? (estado.outraCidade||"outra cidade") : rotulo("embarque", r.embarque);
   const formatoTxt = {dia:"bate e volta", noite:"1 noite", ferias:"2 a 3 dias", qualquer:"data flexível"}[r.formato] || "flexível";
-  const topo = rec.destinos[0];
-  const match = topo.pct;
+  const topo = rec.destinos[0], match = topo.pct, nomeTopo = DESTINOS[topo.k].nome;
+  const enviado = !!estado.enviado;
+  const zap = linkWhatsApp();
+
+  const blocoAcao = enviado
+    ? `<div class="confirmado">
+         <p><b>✓ Você está na lista de prioridade.</b> Seus 3 destinos estão liberados abaixo.</p>
+         ${zap?`<a class="btn btn--zap" href="${esc(zap)}" target="_blank" rel="noopener noreferrer">${ico(ICONES.zap,18)} FALAR COM A BORAÊ NO WHATSAPP</a>`:""}
+       </div>`
+    : `<form class="form" id="lead" novalidate>
+        <span class="tag">${ico(ICONES.cadeado,13)} ÚLTIMO PASSO</span>
+        <h3>Seu destino nº 1 é ${esc(nomeTopo)}.</h3>
+        <p class="nota-form">Libere os outros 2 destinos, com valor por pessoa e duração — e seja avisado(a) primeiro quando a turma abrir.</p>
+        <div class="campo"><label class="titulo" for="nome">Primeiro nome</label>
+          <input type="text" id="nome" name="nome" autocomplete="given-name" maxlength="40" aria-describedby="e-nome" value="${esc(rascunho.nome)}"><p class="msg-erro" id="e-nome"></p></div>
+        <div class="campo"><label class="titulo" for="telefone">WhatsApp com DDD</label>
+          <input type="tel" id="telefone" name="telefone" inputmode="numeric" autocomplete="tel-national" maxlength="16" placeholder="(71) 90000-0000" aria-describedby="e-telefone" value="${esc(rascunho.telefone)}"><p class="msg-erro" id="e-telefone"></p></div>
+        <div class="campo"><label class="titulo" for="email">E-mail <span class="opc">(opcional)</span></label>
+          <input type="email" id="email" name="email" autocomplete="email" maxlength="80" placeholder="voce@email.com" aria-describedby="e-email" value="${esc(rascunho.email)}"><p class="msg-erro" id="e-email"></p></div>
+        <input class="isca" type="text" name="empresa_site" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="objecao" style="margin-top:16px">
+          <h3>O que mais pesa na sua decisão? <span class="opc" style="font-weight:500">(opcional)</span></h3>
+          <div class="chips-obj" role="group" aria-label="O que mais pesa na sua decisão">
+            ${OBJECOES.map(([v,t])=>`<button type="button" data-obj="${v}" aria-pressed="${estado.objecao===v}">${esc(t)}</button>`).join("")}
+          </div>
+        </div>
+        <div class="check"><input type="checkbox" id="marketing" ${rascunho.marketing?'checked':''}>
+          <div><label for="marketing">Quero também receber novidades e outras viagens da Boraê.</label></div></div>
+        <div class="alerta" id="falha" role="alert" hidden></div>
+        <button type="submit" class="btn" id="enviar">RECEBER MINHAS DATAS E VALORES</button>
+        <p class="nota-form" style="text-align:center;margin-top:12px">Ao continuar, você autoriza a Boraê a entrar em contato pelo WhatsApp sobre estas viagens. Sem spam. <button type="button" class="link" data-acao="politica">Política de privacidade</button></p>
+        <div class="selos"><span>${ico(ICONES.check,14)} Sem cobrança agora</span><span>${ico(ICONES.check,14)} Sem compromisso</span><span>${ico(ICONES.check,14)} LGPD</span></div>
+      </form>`;
 
   app.innerHTML = `<section class="tela">
     <div class="resultado-cabeca">
       <button type="button" class="voltar" id="voltar">${ico(ICONES.voltar,18)}Rever respostas</button>
-      <h2 style="margin-top:8px">Seu destino já tem nome. ${match>=90?"E combina muito com você.":""}</h2>
-      <p class="sub" style="margin-top:12px">Montamos suas sugestões com base nas respostas de agora. Entre na lista de prioridade para receber as datas e valores antes de todo mundo.</p>
+      <h2 style="margin-top:8px">Encontramos seu perfil de viajante</h2>
+      <p class="sub" style="margin-top:12px">Montamos seus destinos com base nas respostas de agora — e o primeiro já está liberado.</p>
       <div class="perfil">
         ${anelSVG(match)}
         <span class="tag">SEU PERFIL DE VIAJANTE</span>
         <h3>${esc(perfil.nome)}</h3>
         <p>${esc(perfil.desc)} ${esc(COMPANHIA_TXT[r.companhia]||"")}</p>
       </div>
-      <p class="secao-titulo">Seus destinos com maior combinação</p>
-      <p class="secao-sub">Toque no que você faria primeiro — isso ajuda a gente a definir a primeira turma.</p>
     </div>
-    <div class="destinos">${rec.destinos.map(cardDestino).join("")}</div>
+
+    <div class="resultado-cabeca">${blocoAcao}</div>
+
+    <div class="resultado-cabeca">
+      <p class="secao-titulo">${enviado?"Seus 3 destinos":"Seus destinos"}</p>
+      <p class="secao-sub">${enviado?"Valores de referência por pessoa, com transporte e organização inclusos.":"O nº 1 está liberado. Os outros dois abrem com o cadastro."}</p>
+    </div>
+    ${enviado?"":`<p class="trava-aviso">${ico(ICONES.cadeado,14)} Preencha o cadastro acima para liberar os outros 2 destinos</p>`}
+    <div class="destinos ${enviado?"":"travado"}">${rec.destinos.map(cardDestino).join("")}</div>
     <p class="aviso">Valores de referência por pessoa, para o roteiro completo com transporte e organização. Ainda não são excursões confirmadas: datas e condições são definidas com a primeira turma de cada destino.</p>
 
     <div class="resultado-cabeca">
@@ -1175,53 +1223,11 @@ function telaResultado(app){
         <span>${esc(rotulo("prazo",r.prazo))}</span>
         <span>${esc(embarque)}</span>
       </div>
-
-      <div class="objecao">
-        <h3>O que mais pesa na sua decisão?</h3>
-        <div class="chips-obj" role="group" aria-label="O que mais pesa na sua decisão">
-          ${OBJECOES.map(([v,t])=>`<button type="button" data-obj="${v}" aria-pressed="${estado.objecao===v}">${esc(t)}</button>`).join("")}
-        </div>
-      </div>
-
-      <form class="form" id="lead" novalidate>
-        <span class="tag">${ico(ICONES.escudo,13)} LISTA DE PRIORIDADE</span>
-        <h3>${topo?`Quer saber primeiro quando abrir turma para ${esc(DESTINOS[topo.k].nome)}?`:"Quer receber as próximas viagens em primeira mão?"}</h3>
-        <p class="nota-form">Deixe seu WhatsApp. Avisamos quando tivermos data e valor — sem spam e sem cobrança agora.</p>
-        <div class="campo"><label class="titulo" for="nome">Primeiro nome</label>
-          <input type="text" id="nome" name="nome" autocomplete="given-name" maxlength="40" aria-describedby="e-nome" value="${esc(rascunho.nome)}"><p class="msg-erro" id="e-nome"></p></div>
-        <div class="campo"><label class="titulo" for="telefone">WhatsApp com DDD</label>
-          <input type="tel" id="telefone" name="telefone" inputmode="numeric" autocomplete="tel-national" maxlength="16" placeholder="(71) 90000-0000" aria-describedby="e-telefone" value="${esc(rascunho.telefone)}"><p class="msg-erro" id="e-telefone"></p></div>
-        <div class="campo"><label class="titulo" for="email">E-mail <span class="opc">(opcional)</span></label>
-          <input type="email" id="email" name="email" autocomplete="email" maxlength="80" placeholder="voce@email.com" aria-describedby="e-email" value="${esc(rascunho.email)}"><p class="msg-erro" id="e-email"></p></div>
-        <input class="isca" type="text" name="empresa_site" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="check"><input type="checkbox" id="consentimento" aria-describedby="e-consentimento" ${rascunho.consentimento?'checked':''}>
-          <div><label for="consentimento">Autorizo a Boraê Viagens a entrar em contato pelo WhatsApp sobre as próximas viagens.</label>
-          <button type="button" class="link" data-acao="politica">Ler a política de privacidade</button></div></div>
-        <p class="msg-erro" id="e-consentimento"></p>
-        <div class="alerta" id="falha" role="alert" hidden></div>
-        <button type="submit" class="btn" id="enviar">QUERO GARANTIR MEU LUGAR NA LISTA</button>
-        <p class="nota" style="margin-top:12px">${ico(ICONES.cadeado,13)} Cadastro gratuito, sem compromisso e sem cobrança agora.</p>
-        <div class="selos"><span>${ico(ICONES.check,14)} Sem spam</span><span>${ico(ICONES.check,14)} Contato só sobre viagens</span><span>${ico(ICONES.check,14)} LGPD</span></div>
-      </form>
     </div>
   </section>`;
 
   $("#voltar").onclick = () => ir("quiz", PERGUNTAS.length-1);
-
-  $$("[data-escolher]").forEach(b => b.onclick = () => {
-    const k = b.dataset.escolher;
-    estado.prioridade = estado.prioridade === k ? "" : k;
-    salvar();
-    $$(".destino").forEach(art => {
-      const sel = art.dataset.k === estado.prioridade;
-      art.dataset.sel = sel ? "1" : "0";
-      const btn = $("[data-escolher]",art);
-      if(btn) btn.setAttribute("aria-pressed", String(sel));
-      const prior = $(".prior",art);
-      if(prior) prior.textContent = sel ? "✓ Sua prioridade" : "Escolher";
-    });
-    if(estado.prioridade) Tracking.evento("SelecionarDestino",{destino:estado.prioridade},"destino-"+estado.prioridade);
-  });
+  if(enviado) return;
 
   $$("[data-obj]").forEach(b => b.onclick = () => {
     const v = b.dataset.obj;
@@ -1243,7 +1249,8 @@ function telaResultado(app){
   });
   f.addEventListener("input", e => {
     rascunho.nome = $("#nome").value; rascunho.telefone = tel.value;
-    rascunho.email = $("#email").value; rascunho.consentimento = $("#consentimento").checked;
+    rascunho.email = $("#email").value;
+    if($("#marketing")) rascunho.marketing = $("#marketing").checked;
     if(e.target.id) erro(e.target.id,"");
   });
   f.onsubmit = enviarLead;
@@ -1269,6 +1276,13 @@ function telaSucesso(app){
     <h1>${nome?esc(nome)+", você":"Você"} está na lista de prioridade!</h1>
     <p class="sub">Guarde este momento: as primeiras turmas da Boraê vão ser montadas com quem está aqui.</p>
     ${env.destino ? `<p class="resumo" style="justify-content:center;margin-top:16px"><span>Sua prioridade: ${esc(env.destino)}</span>${env.perfil?`<span>${esc(env.perfil)}</span>`:""}</p>` : ''}
+
+    <div style="margin-top:26px;text-align:left">
+      <p class="secao-titulo">Seus 3 destinos liberados</p>
+      <p class="secao-sub">Valores de referência por pessoa, com transporte e organização inclusos.</p>
+      <div class="destinos">${recomendar(estado.respostas).destinos.map(cardDestino).join("")}</div>
+      <p class="aviso">Ainda não são excursões confirmadas: datas e condições são definidas com a primeira turma de cada destino.</p>
+    </div>
 
     <div class="proximos">
       <h2>O que acontece agora</h2>
@@ -1330,7 +1344,7 @@ function erro(id,msg){
   if(c) c.setAttribute("aria-invalid", msg ? "true" : "false");
 }
 
-function montarPayload(nome, tel, email){
+function montarPayload(nome, tel, email, marketing){
   const r = estado.respostas, rec = recomendar(r), q = qualificar(r);
   const utm = {}; CONFIG.rastreamento.utms.forEach(k => utm[k] = estado.utm[k] || "");
   const agora = new Date().toISOString();
@@ -1373,6 +1387,7 @@ function montarPayload(nome, tel, email){
     dispositivo: estado.attribution.dispositivo || "",
     consentimento_contato: true,
     consentimento_data_hora: agora,
+    consentimento_marketing: !!marketing,
     consentimento_rastreamento: Tracking.permitido(),
     data_hora_cadastro: agora,
     versao_politica_privacidade: CONFIG.politicaVersao,
@@ -1469,11 +1484,11 @@ async function enviarLead(e){
   const nome = $("#nome").value.trim().replace(/\s+/g," ");
   const tel = digitos($("#telefone").value);
   const email = $("#email").value.trim();
+  const marketing = !!($("#marketing") && $("#marketing").checked);
   const msg = {
     nome: nomeValido(nome) ? "" : "Digite seu primeiro nome (apenas letras).",
     telefone: telefoneValido(tel) ? "" : "Digite um celular válido com DDD. Ex.: (71) 9XXXX-XXXX.",
-    email: emailValido(email) ? "" : "Confira o e-mail ou deixe em branco.",
-    consentimento: $("#consentimento").checked ? "" : "Marque a autorização para receber o contato."
+    email: emailValido(email) ? "" : "Confira o e-mail ou deixe em branco."
   };
   Object.keys(msg).forEach(k => erro(k, msg[k]));
   const primeiro = Object.keys(msg).find(k => msg[k]);
@@ -1489,7 +1504,7 @@ async function enviarLead(e){
   form.setAttribute("aria-busy","true");
 
   const demo = !supabaseAtivo() && !CONFIG.webhookUrl.trim();
-  const payload = montarPayload(nome, tel, email);
+  const payload = montarPayload(nome, tel, email, marketing);
   let pendente = false;
 
   try{
@@ -1511,7 +1526,7 @@ async function enviarLead(e){
       perfil: PERFIS[recomendar(estado.respostas).perfil].nome,
       classe: payload.classificacao_comercial
     };
-    rascunho.nome = rascunho.telefone = rascunho.email = ""; rascunho.consentimento = false;
+    rascunho.nome = rascunho.telefone = rascunho.email = ""; rascunho.marketing = false;
     salvar();
     if(!demo){
       Tracking.evento("Lead",{}, "Lead", estado.sessionId+"-Lead");
@@ -1522,7 +1537,7 @@ async function enviarLead(e){
     falha.textContent = "Não conseguimos salvar agora. Verifique a conexão e tente novamente.";
     falha.hidden = false;
     botao.disabled = false;
-    botao.textContent = "QUERO GARANTIR MEU LUGAR NA LISTA";
+    botao.textContent = "RECEBER MINHAS DATAS E VALORES";
     form.removeAttribute("aria-busy");
   }finally{ enviando = false; }
 }
@@ -1659,7 +1674,7 @@ document.addEventListener("click", e => {
     estado.respostas = {destinos:[]}; estado.passo = 0; estado.prioridade = "";
     estado.objecao = ""; estado.outraCidade = ""; estado.enviado = null;
     estado.eventos = []; estado.sessionId = novoId();
-    rascunho.nome = rascunho.telefone = rascunho.email = ""; rascunho.consentimento = false;
+    rascunho.nome = rascunho.telefone = rascunho.email = ""; rascunho.marketing = false;
     salvar(); ir("inicio",0,"replace");
   }
 });

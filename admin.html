@@ -443,7 +443,7 @@ function render(){
     <div class="kpi"><b>${compativeis}</b><small>Aceitam ≥ ${dinheiro(CFG.ticketMinimo)}</small></div>
     <div class="kpi ${novos?'destaque':''}"><b>${novos}</b><small>Sem contato</small></div>`;
 
-  const votos = contar(respostas.length?respostas:leads, r => r.destino_topo || r.destino_prioritario || r.destinos);
+  const votos = contar(respostas.length?respostas:leads, r => r.destinos || r.destino_topo || r.destino_prioritario);
   const prio = contar(leads, l => l.destino_prioritario || l.destinos_selecionados);
   $("#graficos").innerHTML = [
     grafico("Demanda por destino (todos que responderam)", votos, respostas.length, "votos"),
@@ -506,6 +506,7 @@ function abrirDrawer(lead){
       ${campo("Perfil", l.perfil_recomendado)}
       ${campo("Orçamento compatível", l.orcamento_compativel ? "Sim" : "Não")}
       ${campo("Receita potencial", l.receita_potencial ? dinheiro(l.receita_potencial) : "")}
+      ${campo("Aceita novidades", l.consentimento_marketing ? "Sim" : "Não")}
       ${campo("Origem", [l.utm_source,l.utm_medium,l.utm_campaign].filter(Boolean).join(" / "))}
       ${campo("Dispositivo", l.dispositivo)}
     </div>
@@ -558,7 +559,7 @@ function baixar(nome, texto){
   a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 1500);
 }
-const COLUNAS_LEAD = ["data_hora_cadastro","nome","whatsapp","email","destino_prioritario","valor_destino_prioritario","destinos_selecionados","formato_viagem","tipo_experiencia","companhia","quantidade_passageiros","passageiros_min","passageiros_max","faixa_investimento","valor_minimo_declarado","orcamento_compativel","intencao_viagem","prazo_dias","cidade_embarque","objecao_principal","perfil_recomendado","destinos_recomendados","destino_match_pct","lead_score","classificacao_comercial","receita_potencial","status","observacao","utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid","referrer","dispositivo","consentimento_contato","consentimento_rastreamento","versao_politica_privacidade","session_id"];
+const COLUNAS_LEAD = ["data_hora_cadastro","nome","whatsapp","email","destino_prioritario","valor_destino_prioritario","destinos_selecionados","formato_viagem","tipo_experiencia","companhia","quantidade_passageiros","passageiros_min","passageiros_max","faixa_investimento","valor_minimo_declarado","orcamento_compativel","intencao_viagem","prazo_dias","cidade_embarque","objecao_principal","perfil_recomendado","destinos_recomendados","destino_match_pct","lead_score","classificacao_comercial","receita_potencial","status","observacao","utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid","referrer","dispositivo","consentimento_contato","consentimento_marketing","consentimento_rastreamento","versao_politica_privacidade","session_id"];
 const COLUNAS_RESPOSTA = ["quando","session_id","destinos","formato","experiencia","companhia","quantidade","investimento","prazo","embarque","perfil","destino_topo","valor_topo","classificacao","score","utm_source"];
 
 /* ===================== TELAS ===================== */
