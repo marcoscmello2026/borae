@@ -1,0 +1,110 @@
+BORAÊ VIAGENS — QUIZ + BANCO + PAINEL (v3)
+==========================================
+Coloque estes arquivos JUNTOS na mesma pasta:
+
+  index.html              quiz (o que o visitante vê)
+  admin.html              painel administrativo (login)
+  config.js               onde ficam a URL e a chave do banco
+  diagnostico.html        testa conexão, permissões e gravação (use primeiro)
+  img/logo-borae.png      logo usado pelo painel
+  supabase.sql            script do banco (roda uma vez, no Supabase)
+  corrigir-permissoes.sql conserta as policies (só se o diagnóstico acusar 42501)
+  limpar-testes.sql       apaga registros de teste
+  GUIA-SUPABASE.txt       passo a passo de implantação
+  LEIA-ME.txt             este arquivo
+
+--------------------------------------------------------------------------
+0) NÃO ESTÁ GRAVANDO? FAÇA NESTA ORDEM
+--------------------------------------------------------------------------
+ 1. Abra diagnostico.html → "Rodar diagnóstico".
+    - Vermelho? A mensagem do banco aparece embaixo do item. Corrija e repita.
+    - Tudo verde? O banco está OK: o problema é o config.js na página
+      publicada (deploy antigo) ou o navegador com cache antigo (Ctrl+Shift+R).
+ 2. Confirme que config.js tem URL e chave preenchidas e que ele foi enviado
+    junto com o index.html (mesma pasta, no servidor).
+ 3. Veja a faixa no topo do quiz: se disser "Modo demonstração", o site não
+    encontrou a configuração — nada será gravado.
+ 4. No console (F12) aparece o erro exato: [Boraê] falha ao gravar em leads.
+
+O site é estático: funciona em Vercel, Hostinger ou qualquer hospedagem.
+Não existe servidor para manter — o banco e o login são do Supabase.
+
+--------------------------------------------------------------------------
+1) ONDE MEXER NOS DADOS DO NEGÓCIO
+--------------------------------------------------------------------------
+Abra index.html e procure: const NEGOCIO = {
+ - whatsapp .... número comercial com DDI+DDD, só dígitos (5571988887777) [CONFIRMAR]
+ - email ....... contato                                                   [CONFIRMAR]
+ - seguidores .. prova social do Instagram (18,7 mil)
+ - proximaTurma  texto exibido na home
+ - DESTINOS .... cada destino tem "preco" (a partir de) e "dias"
+                 (1 = bate e volta, 2 = com pernoite)
+
+Já em config.js (usado pelo quiz E pelo painel):
+ - supabaseUrl / supabaseAnonKey ... banco
+ - ticketMinimo ........ piso do bate e volta (hoje R$ 150)
+ - metaRespostas ....... meta de validação exibida no painel
+
+--------------------------------------------------------------------------
+2) COLOCAR O BANCO NO AR
+--------------------------------------------------------------------------
+Siga GUIA-SUPABASE.txt (≈20 min). Resumo:
+ 1. criar projeto no Supabase (região São Paulo)
+ 2. rodar supabase.sql no SQL Editor
+ 3. criar SEU usuário em Authentication → Users
+ 4. copiar URL + chave anon e colar em config.js
+ 5. testar: responder o quiz e ver o lead em admin.html
+Sem esse passo, o quiz roda em MODO DEMONSTRAÇÃO (salva só no navegador).
+
+--------------------------------------------------------------------------
+3) PAINEL ADMINISTRATIVO
+--------------------------------------------------------------------------
+  admin.html        → login com e-mail e senha do Supabase
+  admin.html?demo=1 → prévia com dados de exemplo, sem banco
+
+Mostra: quizzes concluídos, leads, conversão, leads quentes, ticket médio,
+receita potencial, quantos aceitam o ticket mínimo, quantos estão sem contato.
+Gráficos: demanda por destino (todos × com cadastro), formato, investimento,
+prazo, objeção, embarque, origem da campanha e perfil.
+Cada lead abre um detalhe com todos os campos, botão de WhatsApp com mensagem
+pronta, status do atendimento (novo → contatado → qualificado/perdido),
+anotação interna, exclusão LGPD e exportação CSV.
+
+O painel antigo (index.html#painel) continua existindo como cópia local de
+segurança: mostra o que ficou salvo no navegador.
+
+--------------------------------------------------------------------------
+4) O QUE A PESSOA RESPONDE
+--------------------------------------------------------------------------
+8 perguntas (destinos, formato, experiência, companhia, quantidade,
+investimento, prazo, embarque) → tela "preparando" → resultado com perfil,
+% de combinação e valor de referência → escolha do destino prioritário →
+objeção principal → cadastro (nome, WhatsApp, e-mail opcional) → sucesso.
+
+Toda resposta grava duas coisas:
+ - quiz_respostas: anônima, para medir demanda de quem nem se cadastra
+ - leads: com nome e WhatsApp, quando a pessoa se identifica
+Se o envio falhar, o lead fica salvo no navegador e é reenviado sozinho.
+
+--------------------------------------------------------------------------
+5) ANTES DE RODAR TRÁFEGO
+--------------------------------------------------------------------------
+ [ ] Confirmar número de WhatsApp (está o do material: 71 99999-0000)
+ [ ] Confirmar e-mail e site
+ [ ] Revisar os valores "a partir de" de cada destino
+ [ ] Preencher razão social, CNPJ e prazo de retenção na Política de Privacidade
+ [ ] Fazer o teste da PASSO 9 do GUIA-SUPABASE (a chave anon não pode ler leads)
+ [ ] Configurar Pixel da Meta em index.html (CONFIG.metaPixelId), se for anunciar
+ [ ] Testar no celular, com um cadastro de teste, e apagar depois
+
+--------------------------------------------------------------------------
+6) O QUE CADA LEAD ENTREGA PARA A DECISÃO
+--------------------------------------------------------------------------
+destino(s), formato, experiência, companhia, tamanho do grupo, faixa de
+investimento, valor mínimo declarado, compatibilidade com o ticket, prazo,
+embarque, objeção, perfil, destino prioritário, % de match, lead score,
+classificação (QUENTE/MORNO/FRIO), receita potencial, UTMs, fbclid, referrer,
+dispositivo, consentimentos e versão da política.
+
+As perguntas que o painel responde:
+  existe demanda? para onde? por quanto? quando? e o que trava a decisão?

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boraê · Diagnóstico do banco</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="img/logo-borae.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--vinho:#7A1F1F;--amarelo:#FFC300;--laranja:#FF6A00;--creme:#FFF4E0;--creme2:#FFF9F0;--linha:#E9D8B9;--suave:#6E524B;--texto:#2E1512;--ok:#1B7A4E;--erro:#A81212;--alerta:#8A5B00;--noite:#0B2545}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',system-ui,sans-serif;background:var(--creme);color:var(--texto);line-height:1.5;padding:0 0 60px}
+header{background:linear-gradient(135deg,var(--vinho),#4E1010);color:var(--creme);padding:14px 0}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+header .wrap{display:flex;align-items:center;gap:12px}
+header img{height:36px;filter:brightness(0) invert(1)}
+header h1{font-size:1rem;color:var(--creme);font-weight:800}
+header p{font-size:.7rem;opacity:.8}
+main{padding-top:20px}
+.card{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 10px 24px -22px rgba(92,20,20,.6)}
+h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--vinho);margin-bottom:12px}
+label{display:block;font-size:.72rem;font-weight:700;color:var(--vinho);margin:10px 0 4px}
+input{width:100%;padding:10px 12px;border:2px solid var(--linha);border-radius:10px;font:inherit;font-size:.82rem}
+input:focus{outline:none;border-color:var(--laranja)}
+button{font:inherit;cursor:pointer;border:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:12px 18px;border-radius:12px;background:linear-gradient(180deg,#FFD84D,var(--amarelo));color:#5C1414;font-weight:800;font-size:.88rem;margin-top:16px}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn.sec{background:#fff;border:2px solid var(--vinho);color:var(--vinho);font-size:.78rem;min-height:40px;margin-top:8px}
+.dica{font-size:.72rem;color:var(--suave);margin-top:8px}
+.status{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(233,216,185,.7);font-size:.8rem}
+.status:last-child{border:0}
+.status .ico{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:.72rem;font-weight:800;color:#fff}
+.status.ok .ico{background:var(--ok)}
+.status.erro .ico{background:var(--erro)}
+.status.aviso .ico{background:var(--alerta)}
+.status.rodando .ico{background:#9aa}
+.status b{display:block;font-size:.8rem}
+.status code{font-size:.68rem;background:var(--creme2);padding:1px 5px;border-radius:4px}
+.status pre{font-size:.66rem;white-space:pre-wrap;word-break:break-word;background:var(--creme2);border-radius:8px;padding:8px;margin-top:6px;max-height:160px;overflow:auto;color:#5C1414}
+.veredito{border-radius:14px;padding:14px 16px;font-size:.84rem;font-weight:600;margin-bottom:14px;display:none}
+.veredito.show{display:block}
+.veredito.ok{background:#E4F7EC;color:#146B3C;border:1px solid #B7E4C9}
+.veredito.erro{background:#FDECEA;color:var(--erro);border:1px solid #F3C5C0}
+.veredito.aviso{background:#FFF6DC;color:#7A5B00;border:1px solid #F0DFA8}
+.mono{font-variant-numeric:tabular-nums;word-break:break-all}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <img src="img/logo-borae.png" alt="Boraê" onerror="this.remove()">
+  <div><h1>Diagnóstico do banco</h1><p>Testa conexão, tabelas, permissões e gravação de um lead</p></div>
+</div></header>
+
+<main class="wrap">
+  <section class="card">
+    <h2>1. Configuração</h2>
+    <div id="cfgStatus" style="font-size:.8rem"></div>
+    <label for="url">Project URL</label>
+    <input id="url" placeholder="https://seuprojeto.supabase.co" autocomplete="off" spellcheck="false">
+    <label for="key">Chave publicável (anon / sb_publishable_…)</label>
+    <input id="key" placeholder="eyJ... ou sb_publishable_..." autocomplete="off" spellcheck="false">
+    <p class="dica">Estes campos são só para teste: não alteram o <b>config.js</b>. Ao terminar, copie os valores para lá.</p>
+    <button class="btn" id="rodar">RODAR DIAGNÓSTICO</button>
+    <button class="btn sec" id="copiar">Copiar relatório</button>
+  </section>
+
+  <div class="veredito" id="veredito"></div>
+
+  <section class="card">
+    <h2>2. Resultados</h2>
+    <div id="resultados"><p class="dica">Clique em “Rodar diagnóstico”.</p></div>
+  </section>
+
+  <section class="card">
+    <h2>3. O que cada teste significa</h2>
+    <p class="dica" style="margin-top:0">
+      <b>Projeto alcançável</b>: a URL existe e a chave é aceita pelo gateway.<br>
+      <b>Tabelas</b>: confirma se o <b>supabase.sql</b> foi executado.<br>
+      <b>Leitura anônima</b>: precisa falhar/vir vazia. Se vier lead, sua RLS está aberta.<br>
+      <b>Gravação</b>: é o teste que reproduz o que o quiz faz. Se falhar, o erro exato aparece abaixo.<br>
+      <b>Login</b>: confirma que o e-mail/senha do painel estão habilitados.
+    </p>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CFG = window.BORAE_CONFIG || {};
+const qs = new URLSearchParams(location.search);
+$("#url").value = qs.get("url") || CFG.supabaseUrl || "";
+$("#key").value = qs.get("key") || CFG.supabaseAnonKey || "";
+const cfgVazia = !String(CFG.supabaseUrl||"").trim() || !String(CFG.supabaseAnonKey||"").trim();
+$("#cfgStatus").innerHTML = cfgVazia
+  ? '<span style="color:#A81212;font-weight:700">config.js está vazio</span> — é por isso que o quiz não grava (ele fica em modo demonstração).'
+  : `config.js carregado · <span class="mono">${esc(String(CFG.supabaseUrl).replace(/^https:\/\//,"").slice(0,40))}</span> · chave com ${String(CFG.supabaseAnonKey||"").length} caracteres`;
+
+const linhas = [];
+function add(cls, titulo, detalhe){
+  linhas.push({cls, titulo, detalhe});
+  pintar();
+}
+const icone = {ok:"✓", erro:"✕", aviso:"!", rodando:"…"};
+function pintar(){
+  $("#resultados").innerHTML = linhas.map(l => `<div class="status ${l.cls}">
+    <span class="ico">${icone[l.cls]||"?"}</span>
+    <div><b>${esc(l.titulo)}</b>${l.detalhe?`<pre>${esc(l.detalhe)}</pre>`:""}</div></div>`).join("");
+}
+function veredito(tipo, texto){
+  const v = $("#veredito");
+  v.className = "veredito show " + tipo;
+  v.innerHTML = texto;
+}
+
+async function req(url, opcoes){
+  const t = setTimeout(() => {}, 0);
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 15000);
+  try{
+    const r = await fetch(url, Object.assign({signal:ctrl.signal}, opcoes));
+    const texto = await r.text();
+    return {status:r.status, ok:r.ok, texto};
+  }catch(e){
+    return {status:0, ok:false, texto:"Falha de rede: " + e.message};
+  }finally{ clearTimeout(timer); clearTimeout(t); }
+}
+
+async function rodar(){
+  linhas.length = 0; pintar();
+  $("#veredito").className = "veredito";
+  const btn = $("#rodar"); btn.disabled = true; btn.textContent = "TESTANDO...";
+  const url = $("#url").value.trim().replace(/\/+$/,"");
+  const key = $("#key").value.trim();
+  const usaPublishable = key.startsWith("sb_");
+  let houveErro = false;
+
+  try{
+    add("rodando","Verificando formato da URL e da chave…");
+    const urlOk = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url);
+    const keyOk = key.length > 40;
+    linhas.pop();
+    if(!urlOk) { add("erro","URL inválida", 'Precisa ser exatamente https://SEU-PROJETO.supabase.co (sem /rest/v1 no final).'); houveErro = true; }
+    else add("ok","URL no formato correto", url.replace(/^https:\/\//,""));
+    if(!keyOk) { add("erro","Chave vazia ou curta demais", "Use a chave publicável do projeto (Settings → API Keys)."); houveErro = true; }
+    else add("ok",`Chave com ${key.length} caracteres`, usaPublishable ? "formato novo (sb_publishable_)" : "formato JWT (eyJ...)");
+
+    if(houveErro){ veredito("erro","<b>Corrija a configuração acima.</b> Sem URL e chave válidas o quiz fica em modo demonstração."); return; }
+
+    add("rodando","Testando conexão com o projeto…");
+    let r = await req(url + "/auth/v1/settings", {headers:{"apikey":key}});
+    linhas.pop();
+    if(r.status === 0) { add("erro","Não foi possível conectar", r.texto + "\nSe você abriu o arquivo direto (file://), rode por um servidor local ou pelo site publicado."); houveErro = true; }
+    else if(r.status === 401) { add("erro","Projeto respondeu 401 (chave recusada)", r.texto.slice(0,300) + "\nConfira se copiou a chave inteira e se é do mesmo projeto da URL."); houveErro = true; }
+    else add("ok","Projeto alcançável (HTTP " + r.status + ")", "endpoint de login respondeu");
+
+    if(!houveErro){
+      for(const tabela of ["leads","quiz_respostas"]){
+        add("rodando",`Verificando tabela ${tabela}…`);
+        r = await req(`${url}/rest/v1/${tabela}?select=id&limit=1`, {headers:{"apikey":key}});
+        linhas.pop();
+        if(r.status === 404) { add("erro",`Tabela ${tabela} não existe`, r.texto.slice(0,300) + "\nRode o supabase.sql no SQL Editor."); houveErro = true; }
+        else if(r.status === 401 || r.status === 403) add("aviso",`Tabela ${tabela} existe, leitura anônima negada`, "HTTP " + r.status + " — normal, a RLS está protegendo.");
+        else if(r.status === 200){
+          const vazio = r.texto.trim() === "[]";
+          add(vazio ? "ok" : "erro", `Tabela ${tabela} ${vazio?"existe e está protegida":"está EXPOSTA"}`, vazio ? "" : "A leitura anônima retornou dados. Revise as policies: " + r.texto.slice(0,200));
+          if(!vazio) houveErro = true;
+        }
+        else add("aviso",`Tabela ${tabela}: HTTP ${r.status}`, r.texto.slice(0,300));
+      }
+    }
+
+    if(!houveErro){
+      const id = "diag-" + Date.now();
+      const corpo = JSON.stringify({
+        session_id: id, nome: "DIAGNOSTICO BORAE (pode apagar)", whatsapp: "+5500900000000",
+        email: "", destino_prioritario: "Teste", faixa_investimento: "Até R$ 149",
+        classificacao_comercial: "TESTE", lead_score: 0, receita_potencial: 0,
+        consentimento_contato: true, data_hora_cadastro: new Date().toISOString()
+      });
+      const headersBase = {"apikey":key,"Content-Type":"application/json","Prefer":"return=minimal"};
+      const headersQuiz = Object.assign({}, headersBase);
+      /* exatamente como o quiz faz: Bearer só quando a chave é JWT (eyJ...) */
+      if(/^eyJ/.test(key)) headersQuiz.Authorization = "Bearer " + key;
+
+      add("rodando","Gravando lead de teste (do mesmo jeito que o quiz)…");
+      r = await req(`${url}/rest/v1/leads`, {method:"POST", headers:headersQuiz, body:corpo});
+      linhas.pop();
+      const gravou = (r.status === 201 || r.status === 204 || r.status === 409);
+      if(gravou) add("ok","Lead de teste gravado (HTTP " + r.status + ")", "INSERT liberado para o visitante.");
+      else if(r.status === 401 && /42501|row-level security/i.test(r.texto))
+        add("erro","RLS bloqueou a gravação (42501)", r.texto.slice(0,300) + "\nFalta a policy de INSERT em leads. Rode corrigir-permissoes.sql no SQL Editor.");
+      else add("erro","Falha ao gravar lead (HTTP " + r.status + ")", r.texto.slice(0,400));
+
+      if(!gravou){
+        add("rodando","Tentando sem cabeçalho Authorization…");
+        r = await req(`${url}/rest/v1/leads`, {method:"POST", headers:headersBase, body:corpo.replace(id, id + "-b")});
+        linhas.pop();
+        if(r.status === 201 || r.status === 204 || r.status === 409){
+          add("aviso","Gravou sem Authorization (HTTP " + r.status + ")", "Sua chave é do formato novo. O quiz precisa enviar apenas o header apikey — atualize o index.html.");
+        } else {
+          add("erro","Também falhou sem Authorization (HTTP " + r.status + ")", r.texto.slice(0,400));
+          houveErro = true;
+        }
+      }
+
+      if(!houveErro){
+        add("rodando","Gravando resposta anônima de teste…");
+        r = await req(`${url}/rest/v1/quiz_respostas`, {
+          method:"POST", headers:headersQuiz,
+          body: JSON.stringify({session_id: id + "-r", destinos:"Praia do Forte", formato:"1 dia (bate e volta)", experiencia:"Praias e ilhas", perfil:"Explorador Tropical", destino_topo:"Praia do Forte", valor_topo:189, classificacao:"MORNO", score:60, utm_source:"diagnostico", quando:new Date().toISOString()})
+        });
+        linhas.pop();
+        if(r.status === 201 || r.status === 204 || r.status === 409) add("ok","Resposta anônima gravada (HTTP " + r.status + ")", "");
+        else add("erro","Falha ao gravar resposta anônima (HTTP " + r.status + ")", r.texto.slice(0,400));
+      }
+    }
+
+    add("rodando","Verificando login (Supabase Auth)…");
+    r = await req(url + "/auth/v1/settings", {headers:{"apikey":key}});
+    linhas.pop();
+    if(r.status === 200){
+      let email = null;
+      try{ const j = JSON.parse(r.texto); email = j.external && j.external.email; }catch(e){}
+      add(email === false ? "aviso" : "ok", "Auth respondeu (HTTP 200)", email === false ? "Login por e-mail está DESABILITADO — reative em Authentication → Providers → Email." : "login por e-mail habilitado");
+      if(email === false) houveErro = true;
+    } else add("aviso","Auth respondeu HTTP " + r.status, r.texto.slice(0,200));
+
+    if(!houveErro) veredito("ok","<b>Banco funcionando.</b> A gravação de teste passou. Se o quiz não grava, o problema é o <b>config.js</b> vazio na página publicada — preencha os dois campos e recarregue com Ctrl+Shift+R.<br><br>Você verá 2 linhas de teste (uma em <b>leads</b>, uma em <b>quiz_respostas</b>) com session_id começando em <b>diag-</b>. Apague no Table Editor.");
+    else veredito("erro","<b>Há um bloqueio.</b> Veja o primeiro item ✕ nos resultados: ele traz a mensagem exata do banco.");
+
+  }catch(e){
+    add("erro","Erro inesperado", e.message);
+    veredito("erro","<b>Erro inesperado:</b> " + esc(e.message));
+  }finally{
+    btn.disabled = false; btn.textContent = "RODAR DIAGNÓSTICO";
+  }
+}
+
+$("#rodar").addEventListener("click", rodar);
+$("#copiar").addEventListener("click", async () => {
+  const txt = linhas.map(l => `[${l.cls.toUpperCase()}] ${l.titulo}\n${l.detalhe||""}`).join("\n\n");
+  try{ await navigator.clipboard.writeText(txt); $("#copiar").textContent = "Relatório copiado!"; }
+  catch(e){ $("#copiar").textContent = "Não foi possível copiar"; }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boraê · Painel administrativo</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#7A1F1F">
+<link rel="icon" href="img/logo-borae.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --vinho:#7A1F1F; --vinho-esc:#5C1414; --amarelo:#FFC300; --laranja:#FF6A00;
+  --creme:#FFF4E0; --creme2:#FFF9F0; --areia:#F6E9D8; --mar:#0E7C8C; --teal:#00A99D; --noite:#0B2545;
+  --texto:#2E1512; --suave:#6E524B; --linha:#E9D8B9; --erro:#A81212; --ok:#1B7A4E;
+  --raio:14px; --fonte:'Montserrat',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --sombra:0 16px 36px -22px rgba(92,20,20,.45);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fonte);font-weight:500;color:var(--texto);background:var(--creme);line-height:1.5;min-height:100vh;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(900px 520px at 88% -8%, rgba(255,195,0,.20), transparent 62%),
+  radial-gradient(700px 460px at -10% 15%, rgba(255,106,0,.10), transparent 62%)}
+img{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:var(--vinho);text-underline-offset:2px}
+h1,h2,h3{font-weight:800;color:var(--vinho);line-height:1.15;letter-spacing:-.02em}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ---------- topo ---------- */
+.topo{background:linear-gradient(135deg,var(--vinho),#4E1010);color:var(--creme);padding:12px 0}
+.topo .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.marca{display:flex;align-items:center;gap:10px;color:var(--creme);text-decoration:none}
+.marca img{height:34px;width:auto;filter:brightness(0) invert(1) drop-shadow(0 2px 4px rgba(0,0,0,.2))}
+.marca .txt{font-weight:800;font-size:1.05rem;letter-spacing:-.03em}
+.marca small{display:block;font-size:.55rem;letter-spacing:.28em;opacity:.75;font-weight:600}
+.topo .acoes{display:flex;align-items:center;gap:10px}
+.topo .quem{font-size:.72rem;opacity:.85;display:none}
+@media(min-width:700px){.topo .quem{display:block}}
+.btn-sair{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:var(--creme);padding:8px 12px;border-radius:99px;font-size:.74rem;font-weight:700}
+.btn-sair:hover{background:rgba(255,255,255,.22)}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 16px}
+/* ---------- login ---------- */
+.login{min-height:calc(100vh - 130px);display:grid;place-items:center;padding:28px 16px}
+.cartao{background:#fff;border-radius:22px;padding:30px 24px;max-width:420px;width:100%;box-shadow:var(--sombra);border:1px solid rgba(233,216,185,.8)}
+.cartao .logo{height:54px;margin:0 auto 18px}
+.cartao h1{font-size:1.35rem;text-align:center}
+.cartao p.sub{font-size:.84rem;color:var(--suave);text-align:center;margin-top:8px}
+.campo{margin-top:16px}
+.campo label{display:block;font-size:.8rem;font-weight:600;color:var(--vinho);margin-bottom:6px}
+.campo input{width:100%;min-height:50px;padding:11px 14px;border:2px solid var(--linha);border-radius:11px;background:#fff;font-size:.95rem}
+.campo input:focus{border-color:var(--laranja);outline:none;box-shadow:0 0 0 4px rgba(255,106,0,.12)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:13px 18px;border-radius:12px;background:linear-gradient(180deg,#FFD84D,var(--amarelo));color:var(--vinho-esc);font-weight:700;font-size:.95rem;box-shadow:0 12px 22px -14px rgba(255,106,0,.8)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn--escuro{background:var(--vinho);color:var(--creme);box-shadow:none}
+.erro{background:#FDECEA;color:var(--erro);border-radius:10px;padding:10px 12px;font-size:.8rem;font-weight:600;margin-top:14px}
+.dica{border-left:4px solid var(--laranja);padding:2px 0 2px 10px;font-size:.76rem;color:var(--suave);margin-top:16px}
+/* ---------- app ---------- */
+.faixa-demo{background:var(--noite);color:#FFE9B8;text-align:center;font-size:.74rem;font-weight:600;padding:8px}
+.barra-filtros{display:grid;gap:8px;grid-template-columns:repeat(2,1fr);margin:16px 0 14px}
+@media(min-width:700px){.barra-filtros{grid-template-columns:repeat(5,1fr) auto}}
+.campo-f{display:flex;flex-direction:column;gap:3px}
+.campo-f span{font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+.campo-f select,.campo-f input{min-height:42px;padding:8px 10px;border:2px solid var(--linha);border-radius:10px;background:#fff;font-size:.82rem;font-weight:600;color:var(--vinho)}
+.campo-f select:focus,.campo-f input:focus{border-color:var(--laranja);outline:none}
+.filtro-busca{grid-column:1/-1}
+@media(min-width:700px){.filtro-busca{grid-column:auto}}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:16px}
+@media(min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1080px){.kpis{grid-template-columns:repeat(8,1fr)}}
+.kpi{background:#fff;border:1px solid rgba(233,216,185,.9);border-radius:12px;padding:11px 12px;box-shadow:0 6px 16px -14px rgba(92,20,20,.5)}
+.kpi b{display:block;font-size:1.22rem;font-weight:800;color:var(--vinho);line-height:1.15}
+.kpi small{font-size:.6rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--suave);display:block;margin-top:2px}
+.kpi.destaque{background:linear-gradient(135deg,var(--vinho),#5C1414);border-color:transparent}
+.kpi.destaque b{color:var(--amarelo)}.kpi.destaque small{color:rgba(255,244,224,.8)}
+.bloco{background:#fff;border:1px solid rgba(233,216,185,.9);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 8px 20px -20px rgba(92,20,20,.6)}
+.bloco h2{font-size:.86rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bloco h2 span{font-size:.66rem;text-transform:none;letter-spacing:0;color:var(--suave);font-weight:600}
+.graficos{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.graficos{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.graficos{grid-template-columns:repeat(3,1fr)}}
+.linha-b{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:.76rem;margin-bottom:7px}
+.linha-b .rot{font-weight:600;color:var(--texto);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linha-b b{font-weight:800;color:var(--vinho)}
+.trilho{grid-column:1/-1;height:9px;background:rgba(122,31,31,.09);border-radius:99px;overflow:hidden}
+.trilho i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--laranja))}
+.vazio{font-size:.8rem;color:var(--suave);border:1px dashed var(--linha);border-radius:10px;padding:14px;text-align:center}
+/* ---------- tabela ---------- */
+.tabela-wrap{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:.78rem;min-width:820px}
+th{text-align:left;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);padding:8px 8px;border-bottom:2px solid var(--linha);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid rgba(233,216,185,.6);vertical-align:middle}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover{background:#FFFBF3}
+.celula-nome{font-weight:700;color:var(--vinho)}
+.celula-nome small{display:block;font-weight:500;color:var(--suave);font-size:.68rem}
+.pill{display:inline-block;padding:3px 8px;border-radius:99px;font-size:.62rem;font-weight:800;letter-spacing:.03em;white-space:nowrap}
+.pill.quente{background:#FFE9CC;color:#A34A00}
+.pill.morno{background:#FFF3CC;color:#7A5B00}
+.pill.frio{background:#EDE7E3;color:#6E524B}
+.pill.status{background:#EDF6F4;color:#0A6B5E}
+.pill.status.novo{background:#E9F0FF;color:#1B4B9E}
+.pill.status.qualificado{background:#E4F7EC;color:#146B3C}
+.pill.status.perdido{background:#FDECEA;color:#A81212}
+.mono{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rodape-tabela{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:.74rem;color:var(--suave)}
+.btn-sec{min-height:40px;padding:9px 14px;border-radius:10px;border:2px solid var(--vinho);background:#fff;color:var(--vinho);font-weight:700;font-size:.78rem}
+.btn-sec:hover{background:var(--creme2)}
+.btn-sec.primario{background:var(--vinho);color:var(--creme)}
+.btn-sec.mini{min-height:32px;padding:5px 10px;font-size:.7rem;border-width:1.5px}
+/* ---------- drawer ---------- */
+.drawer{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.drawer::before{content:"";position:absolute;inset:0;background:rgba(46,21,18,.55);backdrop-filter:blur(2px)}
+.drawer-painel{position:relative;background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:620px;max-height:92vh;overflow:auto;padding:20px;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+@media(min-width:760px){.drawer{align-items:stretch;justify-content:flex-end}.drawer-painel{border-radius:22px 0 0 22px;max-width:560px;max-height:100vh;height:100%;margin-left:auto}}
+.drawer-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.drawer-topo h2{font-size:1.1rem}
+.drawer-fechar{width:36px;height:36px;border-radius:50%;background:var(--creme2);border:1px solid var(--linha);font-size:1.1rem;color:var(--vinho);display:grid;place-items:center;flex:none}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.dupla div{background:var(--creme2);border-radius:10px;padding:9px 11px}
+.dupla span{display:block;font-size:.58rem;text-transform:uppercase;letter-spacing:.07em;color:var(--suave);font-weight:700}
+.dupla b{font-size:.82rem;color:var(--vinho);font-weight:700;word-break:break-word}
+.drawer h3{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--suave);margin:16px 0 7px}
+.drawer textarea{width:100%;min-height:70px;padding:10px;border:2px solid var(--linha);border-radius:10px;font-size:.82rem;resize:vertical}
+.drawer textarea:focus{border-color:var(--laranja);outline:none}
+.status-botoes{display:flex;flex-wrap:wrap;gap:6px}
+.status-botoes button{min-height:34px;padding:6px 11px;border-radius:99px;border:2px solid var(--linha);font-size:.72rem;font-weight:700;color:var(--vinho);background:#fff}
+.status-botoes button[aria-pressed=true]{background:var(--vinho);color:var(--creme);border-color:var(--vinho)}
+.acoes-drawer{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.acoes-drawer .btn{flex:1 1 160px;min-height:46px;font-size:.82rem}
+.btn-zap{background:linear-gradient(180deg,#3ED17A,#25B45F);color:#06331A;box-shadow:none}
+.btn-perigo{background:#fff;color:var(--erro);border:2px solid var(--erro);box-shadow:none}
+.aviso{font-size:.7rem;color:var(--suave);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--noite);color:#FFE9B8;padding:11px 18px;border-radius:99px;font-size:.8rem;font-weight:700;z-index:60;opacity:0;pointer-events:none;transition:all .25s}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="index.html">
+      <img src="img/logo-borae.png" alt="Boraê Viagens" onerror="this.remove()">
+      <span class="txt">Painel <small>ADMINISTRATIVO</small></span>
+    </a>
+    <div class="acoes">
+      <span class="quem" id="quem"></span>
+      <button type="button" class="btn-sair" id="sair" hidden>Sair</button>
+    </div>
+  </div>
+</header>
+
+<div class="faixa-demo" id="faixaDemo" hidden>MODO DEMONSTRAÇÃO — dados de exemplo, nenhuma alteração é salva.</div>
+
+<main id="loginTela" class="login">
+  <div class="cartao">
+    <img class="logo" src="img/logo-borae.png" alt="Boraê Viagens" onerror="this.style.display='none'">
+    <h1>Painel administrativo</h1>
+    <p class="sub">Acesso restrito. Entre com o e-mail e a senha cadastrados no Supabase.</p>
+    <form id="formLogin" novalidate>
+      <div class="campo"><label for="email">E-mail</label>
+        <input type="email" id="email" autocomplete="username" required placeholder="voce@email.com"></div>
+      <div class="campo"><label for="senha">Senha</label>
+        <input type="password" id="senha" autocomplete="current-password" required placeholder="••••••••"></div>
+      <div class="erro" id="erroLogin" role="alert" hidden></div>
+      <div style="margin-top:18px"><button type="submit" class="btn" id="btnEntrar">ENTRAR</button></div>
+    </form>
+    <p class="dica">Esqueceu a senha? Redefina em Supabase → Authentication → Users → <b>Send password recovery</b>. Depois de definir a senha, você pode desativar o cadastro público em Authentication → Providers → Email.</p>
+    <p class="dica" style="border-color:var(--teal)">Sem banco configurado ainda? Abra <b>admin.html?demo=1</b> para ver o painel com dados de exemplo.</p>
+  </div>
+</main>
+
+<main id="appTela" hidden>
+  <div class="wrap">
+    <div class="barra-filtros">
+      <label class="campo-f"><span>Período</span>
+        <select id="fPeriodo">
+          <option value="7">Últimos 7 dias</option>
+          <option value="30" selected>Últimos 30 dias</option>
+          <option value="90">Últimos 90 dias</option>
+          <option value="0">Tudo</option>
+        </select></label>
+      <label class="campo-f"><span>Classificação</span>
+        <select id="fClasse"><option value="">Todas</option><option value="QUENTE">Quente</option><option value="MORNO">Morno</option><option value="FRIO">Frio</option></select></label>
+      <label class="campo-f"><span>Status</span>
+        <select id="fStatus"><option value="">Todos</option><option value="novo">Novo</option><option value="contatado">Contatado</option><option value="qualificado">Qualificado</option><option value="sem_resposta">Sem resposta</option><option value="perdido">Perdido</option></select></label>
+      <label class="campo-f"><span>Origem</span><select id="fOrigem"><option value="">Todas</option></select></label>
+      <label class="campo-f filtro-busca"><span>Buscar</span>
+        <input type="search" id="fBusca" placeholder="nome, WhatsApp ou destino"></label>
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <button type="button" class="btn-sec primario" id="btnAtualizar" style="min-height:42px">Atualizar</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="graficos" id="graficos"></div>
+
+    <section class="bloco">
+      <h2>Leads <span id="resumoLeads"></span></h2>
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr>
+            <th>Data</th><th>Nome</th><th>WhatsApp</th><th>Destino</th><th>Investimento</th><th>Prazo</th><th>Score</th><th>Classe</th><th>Status</th>
+          </tr></thead>
+          <tbody id="corpoTabela"></tbody>
+        </table>
+      </div>
+      <div class="rodape-tabela">
+        <span id="rodapeInfo"></span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-sec" id="btnCsv">Baixar CSV</button>
+          <button type="button" class="btn-sec" id="btnCsvRespostas">Baixar respostas do quiz</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-painel" role="dialog" aria-modal="true" aria-labelledby="dvTitulo">
+    <div class="drawer-topo">
+      <div><h2 id="dvTitulo">Lead</h2><p id="dvSub" style="font-size:.76rem;color:var(--suave)"></p></div>
+      <button type="button" class="drawer-fechar" id="dvFechar" aria-label="Fechar">×</button>
+    </div>
+    <div id="dvCorpo"></div>
+    <h3>Status do atendimento</h3>
+    <div class="status-botoes" id="dvStatus"></div>
+    <h3>Anotação interna</h3>
+    <textarea id="dvObs" placeholder="Ex.: pediu datas de julho, retornar dia 10."></textarea>
+    <div class="acoes-drawer">
+      <button type="button" class="btn btn-zap" id="dvZap">Falar no WhatsApp</button>
+      <button type="button" class="btn btn-perigo" id="dvExcluir">Excluir (LGPD)</button>
+    </div>
+    <p class="aviso">Excluir remove o cadastro do banco e não pode ser desfeito. Baixe o CSV antes, se precisar do histórico.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const CFG = Object.assign({supabaseUrl:"", supabaseAnonKey:"", ticketMinimo:150, metaRespostas:300}, window.BORAE_CONFIG || {});
+const DEMO = /[?&]demo=1/.test(location.search);
+const CHAVE_SESSAO = "borae_adm_sessao";
+const $ = (s,c=document)=>c.querySelector(s);
+const $$ = (s,c=document)=>[...c.querySelectorAll(s)];
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const base = () => String(CFG.supabaseUrl||"").trim().replace(/\/+$/,"");
+const configurado = () => /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(base()) && String(CFG.supabaseAnonKey||"").length > 40;
+
+const estado = {leads:[], respostas:[], filtro:{periodo:"30", classe:"", status:"", origem:"", busca:""}, atualizado:null, carregando:false};
+let sessao = null;
+
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove("on"), 2600);
+}
+const dinheiro = n => "R$ " + (Number(n)||0).toLocaleString("pt-BR");
+const dataBR = v => { if(!v) return "—"; const d = new Date(v); return isNaN(d) ? "—" : d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"}); };
+const statusTxt = {novo:"Novo",contatado:"Contatado",qualificado:"Qualificado",sem_resposta:"Sem resposta",perdido:"Perdido"};
+
+/* ===================== AUTENTICAÇÃO (Supabase Auth) ===================== */
+function lerSessao(){
+  try{ return JSON.parse(sessionStorage.getItem(CHAVE_SESSAO) || "null"); }catch(e){ return null; }
+}
+function gravarSessao(s){
+  sessao = s;
+  try{ sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(s)); }catch(e){}
+}
+function limparSessao(){
+  sessao = null;
+  try{ sessionStorage.removeItem(CHAVE_SESSAO); }catch(e){}
+}
+
+async function login(email, senha){
+  if(!configurado()) throw new Error("Banco não configurado: preencha supabaseUrl e supabaseAnonKey em config.js.");
+  const r = await fetch(`${base()}/auth/v1/token?grant_type=password`, {
+    method:"POST",
+    headers:{"apikey":CFG.supabaseAnonKey, "Content-Type":"application/json"},
+    body: JSON.stringify({email, password: senha})
+  });
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error_description || j.msg || "E-mail ou senha inválidos.");
+  gravarSessao({access_token:j.access_token, refresh_token:j.refresh_token, expira:Date.now() + (j.expires_in||3600)*1000, email:(j.user&&j.user.email)||email});
+  return j;
+}
+async function renovar(){
+  if(!sessao || !sessao.refresh_token) throw new Error("sessão");
+  const r = await fetch(`${base()}/auth/v1/token?grant_type=refresh_token`, {
+    method:"POST",
+    headers:{"apikey":CFG.supabaseAnonKey, "Content-Type":"application/json"},
+    body: JSON.stringify({refresh_token: sessao.refresh_token})
+  });
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error("sessão");
+  gravarSessao({access_token:j.access_token, refresh_token:j.refresh_token, expira:Date.now() + (j.expires_in||3600)*1000, email:(j.user&&j.user.email)||sessao.email});
+}
+
+async function api(caminho, opcoes={}, tentou=false){
+  const headers = Object.assign({"apikey":CFG.supabaseAnonKey, "Content-Type":"application/json"}, opcoes.headers||{});
+  if(sessao && sessao.access_token) headers.Authorization = "Bearer " + sessao.access_token;
+  const r = await fetch(base() + caminho, Object.assign({}, opcoes, {headers}));
+  if(r.status === 401 && !tentou && sessao && sessao.refresh_token){
+    await renovar();
+    return api(caminho, opcoes, true);
+  }
+  return r;
+}
+
+/* ===================== DADOS ===================== */
+const DESTINOS_DEMO = ["Praia do Forte","Morro de São Paulo","Chapada Diamantina","Ilha dos Frades","Mangue Seco","Itacaré","Cachoeira"];
+function dadosExemplo(){
+  const leads = [], respostas = [];
+  const nomes = ["Ana","Bruno","Carla","Diego","Elisa","Felipe","Gabi","Hugo","Iara","João","Karen","Lucas","Marina","Nando","Olga","Pedro","Rita","Sérgio","Tânia","Vitor"];
+  const invests = ["R$ 150 a R$ 199","R$ 200 a R$ 299","Até R$ 149","R$ 300 a R$ 449","R$ 450 ou mais, se valer a pena"];
+  const prazos = ["Neste mês","Nos próximos 30 dias","Em 2 a 3 meses","Em 3 a 6 meses","Ainda estou pesquisando"];
+  const formatos = ["1 dia (bate e volta)","1 noite, num fim de semana","2 a 3 dias, num feriado","Tanto faz, quero viajar"];
+  const exp = ["Praias e ilhas","Cachoeiras e natureza","Cultura e gastronomia","Aventura e trilhas","Relaxamento e diversão"];
+  const obj = ["Preço","Data e horário","Não tenho com quem ir","Segurança e organização",""];
+  const origens = ["instagram","facebook","google",""];
+  const hoje = Date.now();
+  for(let i=0;i<46;i++){
+    const d = DESTINOS_DEMO[i % DESTINOS_DEMO.length];
+    const quando = new Date(hoje - Math.round(Math.random()*28) * 86400000 - Math.round(Math.random()*20)*3600000).toISOString();
+    respostas.push({quando, session_id:"demo-"+i, destinos:d, formato:formatos[i%4], experiencia:exp[i%5], companhia:"Com amigos", quantidade:"3 a 4 pessoas", investimento:invests[i%5], prazo:prazos[i%5], embarque:"Salvador", perfil:"Explorador Tropical", destino_topo:d, valor_topo:189, classificacao:["QUENTE","MORNO","FRIO"][i%3], score:60+(i%40), utm_source:origens[i%4]});
+  }
+  for(let i=0;i<31;i++){
+    const d = DESTINOS_DEMO[i % DESTINOS_DEMO.length];
+    const quando = new Date(hoje - Math.round(Math.random()*27) * 86400000).toISOString();
+    const invest = invests[i%5];
+    const compat = /150|200|300|450/.test(invest);
+    leads.push({
+      id:"demo-lead-"+i, data_hora_cadastro:quando, session_id:"demo-"+i,
+      nome: nomes[i % nomes.length], whatsapp:"+55719" + String(80000000 + i*137).slice(0,8),
+      email: "", destino_prioritario:d, valor_destino_prioritario:189, destinos_selecionados:d,
+      formato_viagem:formatos[i%4], tipo_experiencia:exp[i%5], companhia:"Com amigos",
+      quantidade_passageiros:"3 a 4 pessoas", passageiros_min:3, passageiros_max:4, potencial_grupo:true,
+      faixa_investimento:invest, valor_minimo_declarado:150, orcamento_compativel:compat, ticket_minimo_aplicado:150,
+      intencao_viagem:prazos[i%5], prazo_dias:[30,30,90,180,null][i%5], cidade_embarque:"Salvador",
+      objecao_principal:obj[i%5], perfil_recomendado:"Explorador Tropical", destinos_recomendados:d,
+      destino_match_pct:88, lead_score:55+(i%45), classificacao_comercial:compat?(["QUENTE","MORNO"][i%2]):"FRIO",
+      receita_potencial:4*189, utm_source:origens[i%4], utm_medium:"cpc", utm_campaign:"lancamento",
+      fbclid:"", referrer:"", dispositivo: i%3 ? "mobile":"desktop",
+      consentimento_contato:true, consentimento_rastreamento:true, versao_politica_privacidade:"2026-12-v2",
+      status:["novo","novo","contatado","qualificado","sem_resposta","perdido"][i%6], observacao:""
+    });
+  }
+  return {leads, respostas};
+}
+
+async function carregar(){
+  if(estado.carregando) return;
+  estado.carregando = true;
+  try{
+    if(DEMO){
+      const d = dadosExemplo();
+      estado.leads = d.leads; estado.respostas = d.respostas;
+    } else {
+      const [rl, rr] = await Promise.all([
+        api("/rest/v1/leads?select=*&order=data_hora_cadastro.desc&limit=3000"),
+        api("/rest/v1/quiz_respostas?select=*&order=quando.desc&limit=3000")
+      ]);
+      if(rl.status === 401 || rr.status === 401){ limparSessao(); mostrarLogin(); throw new Error("Sessão expirada. Entre novamente."); }
+      if(!rl.ok) throw new Error("Falha ao ler leads (HTTP " + rl.status + "). Confira as policies do banco.");
+      if(!rr.ok) throw new Error("Falha ao ler respostas (HTTP " + rr.status + ").");
+      estado.leads = await rl.json();
+      estado.respostas = await rr.json();
+    }
+    estado.atualizado = new Date();
+    preencherFiltroOrigem();
+    render();
+  }catch(e){
+    toast(e.message || "Erro ao carregar dados.");
+    if(!DEMO) console.error(e);
+  }finally{ estado.carregando = false; }
+}
+
+/* ===================== FILTROS ===================== */
+function dentroDoPeriodo(iso){
+  const dias = Number(estado.filtro.periodo);
+  if(!dias) return true;
+  const d = new Date(iso); if(isNaN(d)) return false;
+  return d >= new Date(Date.now() - dias*86400000);
+}
+function leadsFiltrados(){
+  const f = estado.filtro, busca = f.busca.trim().toLowerCase();
+  return estado.leads.filter(l =>
+    dentroDoPeriodo(l.data_hora_cadastro) &&
+    (!f.classe || l.classificacao_comercial === f.classe) &&
+    (!f.status || (l.status||"novo") === f.status) &&
+    (!f.origem || (l.utm_source||"") === f.origem) &&
+    (!busca || [l.nome,l.whatsapp,l.destino_prioritario,l.cidade_embarque].join(" ").toLowerCase().includes(busca))
+  );
+}
+function respostasFiltradas(){
+  return estado.respostas.filter(r => dentroDoPeriodo(r.quando));
+}
+function preencherFiltroOrigem(){
+  const atual = $("#fOrigem").value;
+  const origens = [...new Set(estado.leads.map(l=>l.utm_source||""))].sort();
+  $("#fOrigem").innerHTML = '<option value="">Todas</option>' + origens.map(o=>`<option value="${esc(o)}">${esc(o||"(direto)")}</option>`).join("");
+  $("#fOrigem").value = origens.includes(atual) ? atual : "";
+  estado.filtro.origem = $("#fOrigem").value;
+}
+
+/* ===================== RENDER ===================== */
+function contar(itens, extrator){
+  const m = new Map();
+  itens.forEach(it => { const v = extrator(it); String(v==null?"":v).split(" | ").filter(Boolean).forEach(x=>m.set(x,(m.get(x)||0)+1)); });
+  return [...m.entries()].sort((a,b)=>b[1]-a[1]);
+}
+function grafico(titulo, pares, total, nota){
+  if(!pares.length) return `<section class="bloco"><h2>${esc(titulo)}</h2><p class="vazio">Sem dados no período.</p></section>`;
+  const max = Math.max(...pares.map(p=>p[1]));
+  return `<section class="bloco"><h2>${esc(titulo)}${nota?`<span>${esc(nota)}</span>`:""}</h2>
+    ${pares.slice(0,7).map(([k,v])=>`<div class="linha-b"><span class="rot">${esc(k)}</span><b>${v}${total?` · ${Math.round(v/total*100)}%`:""}</b>
+    <span class="trilho"><i style="width:${Math.max(4,v/max*100)}%"></i></span></div>`).join("")}</section>`;
+}
+function render(){
+  const leads = leadsFiltrados();
+  const respostas = respostasFiltradas();
+  const baseQ = Math.max(respostas.length, leads.length);
+  const receita = leads.reduce((s,l)=>s+(Number(l.receita_potencial)||0),0);
+  const ticket = leads.length ? Math.round(leads.reduce((s,l)=>s+(Number(l.valor_destino_prioritario)||0),0)/leads.length) : 0;
+  const quentes = leads.filter(l=>l.classificacao_comercial==="QUENTE").length;
+  const compativeis = leads.filter(l=>l.orcamento_compativel).length;
+  const novos = leads.filter(l=>(l.status||"novo")==="novo").length;
+  const conv = baseQ ? Math.round(leads.length/baseQ*100) : 0;
+
+  $("#kpis").innerHTML = `
+    <div class="kpi"><b>${respostas.length}</b><small>Quizzes concluídos</small></div>
+    <div class="kpi"><b>${leads.length}</b><small>Leads</small></div>
+    <div class="kpi"><b>${conv}%</b><small>Conversão p/ lead</small></div>
+    <div class="kpi"><b>${quentes}</b><small>Leads quentes</small></div>
+    <div class="kpi"><b>${dinheiro(ticket)}</b><small>Ticket médio</small></div>
+    <div class="kpi"><b>${dinheiro(receita)}</b><small>Receita potencial</small></div>
+    <div class="kpi"><b>${compativeis}</b><small>Aceitam ≥ ${dinheiro(CFG.ticketMinimo)}</small></div>
+    <div class="kpi ${novos?'destaque':''}"><b>${novos}</b><small>Sem contato</small></div>`;
+
+  const votos = contar(respostas.length?respostas:leads, r => r.destino_topo || r.destino_prioritario || r.destinos);
+  const prio = contar(leads, l => l.destino_prioritario || l.destinos_selecionados);
+  $("#graficos").innerHTML = [
+    grafico("Demanda por destino (todos que responderam)", votos, respostas.length, "votos"),
+    grafico("Destino prioritário (com cadastro)", prio, leads.length, "leads"),
+    grafico("Formato de viagem", contar(respostas.length?respostas:leads, r=>r.formato || r.formato_viagem), respostas.length),
+    grafico("Faixa de investimento", contar(leads.length?leads:respostas, l=>l.faixa_investimento || l.investimento), leads.length),
+    grafico("Prazo de viagem", contar(respostas.length?respostas:leads, r=>r.prazo || r.intencao_viagem), respostas.length),
+    grafico("Objeção principal", contar(leads, l=>l.objecao_principal), leads.length, "só leads"),
+    grafico("Cidade de embarque", contar(respostas.length?respostas:leads, r=>r.embarque || r.cidade_embarque), respostas.length),
+    grafico("Origem (utm_source)", contar(leads, l=>l.utm_source||"(direto)"), leads.length),
+    grafico("Perfil de viajante", contar(respostas.length?respostas:leads, r=>r.perfil || r.perfil_recomendado), respostas.length)
+  ].join("");
+
+  const meta = Number(CFG.metaRespostas)||0;
+  $("#resumoLeads").textContent = `${leads.length} de ${estado.leads.length} · meta ${meta?`${baseQ}/${meta} (${Math.min(100,Math.round(baseQ/meta*100))}%)`:"não definida"}`;
+
+  const corpo = $("#corpoTabela");
+  if(!leads.length){
+    corpo.innerHTML = '<tr><td colspan="9"><p class="vazio">Nenhum lead no filtro atual.</p></td></tr>';
+  } else {
+    corpo.innerHTML = leads.slice(0,300).map(l=>`
+      <tr data-id="${esc(l.id)}">
+        <td class="mono">${dataBR(l.data_hora_cadastro)}</td>
+        <td class="celula-nome">${esc(l.nome||"—")}<small>${esc(l.cidade_embarque||"")}</small></td>
+        <td class="mono">${esc(l.whatsapp||"—")}</td>
+        <td>${esc(l.destino_prioritario||"—")}</td>
+        <td class="mono">${esc(l.faixa_investimento||"—")}</td>
+        <td>${esc(l.intencao_viagem||"—")}</td>
+        <td class="mono">${l.lead_score||0}</td>
+        <td><span class="pill ${(l.classificacao_comercial||"").toLowerCase()}">${esc(l.classificacao_comercial||"—")}</span></td>
+        <td><span class="pill status ${esc(l.status||"novo")}">${esc(statusTxt[l.status||"novo"]||l.status)}</span></td>
+      </tr>`).join("");
+  }
+  $("#rodapeInfo").textContent = leads.length>300 ? `Mostrando 300 de ${leads.length} leads. Use os filtros ou baixe o CSV.` : `${leads.length} lead(s) · atualizado ${dataBR(estado.atualizado)}`;
+}
+
+/* ===================== DRAWER ===================== */
+let aberto = null;
+function abrirDrawer(lead){
+  aberto = lead;
+  const l = lead;
+  $("#dvTitulo").textContent = l.nome || "Lead";
+  $("#dvSub").textContent = `${dataBR(l.data_hora_cadastro)} · ${l.classificacao_comercial||"—"} · score ${l.lead_score||0}`;
+  const campo = (rot,val) => `<div><span>${esc(rot)}</span><b>${esc(val||"—")}</b></div>`;
+  $("#dvCorpo").innerHTML = `
+    <div class="dupla">
+      ${campo("WhatsApp", l.whatsapp)}
+      ${campo("E-mail", l.email)}
+      ${campo("Destino prioritário", l.destino_prioritario)}
+      ${campo("Valor do destino", l.valor_destino_prioritario ? dinheiro(l.valor_destino_prioritario) : "")}
+      ${campo("Destinos escolhidos", l.destinos_selecionados)}
+      ${campo("Formato", l.formato_viagem)}
+      ${campo("Experiência", l.tipo_experiencia)}
+      ${campo("Companhia", l.companhia)}
+      ${campo("Pessoas", l.quantidade_passageiros)}
+      ${campo("Investimento", l.faixa_investimento)}
+      ${campo("Prazo", l.intencao_viagem)}
+      ${campo("Embarque", l.cidade_embarque)}
+      ${campo("Objeção", l.objecao_principal)}
+      ${campo("Perfil", l.perfil_recomendado)}
+      ${campo("Orçamento compatível", l.orcamento_compativel ? "Sim" : "Não")}
+      ${campo("Receita potencial", l.receita_potencial ? dinheiro(l.receita_potencial) : "")}
+      ${campo("Origem", [l.utm_source,l.utm_medium,l.utm_campaign].filter(Boolean).join(" / "))}
+      ${campo("Dispositivo", l.dispositivo)}
+    </div>
+    <p class="aviso">Consentimento de contato: <b>${l.consentimento_contato ? "sim" : "não"}</b> · política ${esc(l.versao_politica_privacidade||"—")} · sessão ${esc((l.session_id||"").slice(0,8))}</p>`;
+  $("#dvObs").value = l.observacao || "";
+  $("#dvStatus").innerHTML = Object.keys(statusTxt).map(k =>
+    `<button type="button" data-status="${k}" aria-pressed="${(l.status||"novo")===k}">${statusTxt[k]}</button>`).join("");
+  $("#drawer").hidden = false;
+  document.body.style.overflow = "hidden";
+  $("#dvFechar").focus();
+}
+function fecharDrawer(){
+  $("#drawer").hidden = true; document.body.style.overflow = ""; aberto = null;
+}
+
+/* ===================== AÇÕES ===================== */
+async function atualizarLead(patch){
+  if(DEMO){ Object.assign(aberto, patch); return; }
+  const r = await api(`/rest/v1/leads?id=eq.${encodeURIComponent(aberto.id)}`, {
+    method:"PATCH", headers:{"Prefer":"return=minimal"}, body: JSON.stringify(patch)
+  });
+  if(!r.ok) throw new Error("Não foi possível salvar (HTTP " + r.status + ").");
+}
+async function excluirLead(){
+  if(!confirm("Excluir este lead definitivamente? Essa ação atende pedidos de exclusão (LGPD) e não pode ser desfeita.")) return;
+  try{
+    if(!DEMO){
+      const r = await api(`/rest/v1/leads?id=eq.${encodeURIComponent(aberto.id)}`, {method:"DELETE", headers:{"Prefer":"return=minimal"}});
+      if(!r.ok) throw new Error("Falha ao excluir (HTTP " + r.status + ").");
+    }
+    estado.leads = estado.leads.filter(x=>x.id !== aberto.id);
+    fecharDrawer(); render(); toast("Lead excluído.");
+  }catch(e){ toast(e.message); }
+}
+
+/* ===================== CSV ===================== */
+function csvDe(linhas, colunas){
+  const celula = v => {
+    let s = Array.isArray(v) ? v.join(" | ") : (v===undefined||v===null) ? "" : String(v);
+    if(typeof v === "boolean") s = v ? "sim" : "não";
+    s = s.replace(/"/g,'""');
+    return /[;"\r\n]/.test(s) ? `"${s}"` : s;
+  };
+  return [colunas.join(";"), ...linhas.map(l=>colunas.map(c=>celula(l[c])).join(";"))].join("\r\n");
+}
+function baixar(nome, texto){
+  const blob = new Blob(["\ufeff"+texto], {type:"text/csv;charset=utf-8;sep=;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+const COLUNAS_LEAD = ["data_hora_cadastro","nome","whatsapp","email","destino_prioritario","valor_destino_prioritario","destinos_selecionados","formato_viagem","tipo_experiencia","companhia","quantidade_passageiros","passageiros_min","passageiros_max","faixa_investimento","valor_minimo_declarado","orcamento_compativel","intencao_viagem","prazo_dias","cidade_embarque","objecao_principal","perfil_recomendado","destinos_recomendados","destino_match_pct","lead_score","classificacao_comercial","receita_potencial","status","observacao","utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid","referrer","dispositivo","consentimento_contato","consentimento_rastreamento","versao_politica_privacidade","session_id"];
+const COLUNAS_RESPOSTA = ["quando","session_id","destinos","formato","experiencia","companhia","quantidade","investimento","prazo","embarque","perfil","destino_topo","valor_topo","classificacao","score","utm_source"];
+
+/* ===================== TELAS ===================== */
+function mostrarLogin(){
+  $("#loginTela").hidden = false;
+  $("#appTela").hidden = true;
+  $("#sair").hidden = true;
+  $("#quem").textContent = "";
+}
+async function mostrarApp(){
+  $("#loginTela").hidden = true;
+  $("#appTela").hidden = false;
+  $("#sair").hidden = false;
+  $("#quem").textContent = (sessao && sessao.email) || "";
+  await carregar();
+}
+
+/* ===================== EVENTOS ===================== */
+$("#formLogin").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("#btnEntrar"), err = $("#erroLogin");
+  err.hidden = true; btn.disabled = true; btn.textContent = "ENTRANDO...";
+  try{
+    await login($("#email").value.trim(), $("#senha").value);
+    await mostrarApp();
+  }catch(ex){
+    err.textContent = ex.message; err.hidden = false;
+  }finally{ btn.disabled = false; btn.textContent = "ENTRAR"; }
+});
+
+$("#sair").addEventListener("click", () => {
+  if(DEMO){ location.href = "index.html"; return; }
+  limparSessao(); mostrarLogin(); toast("Sessão encerrada.");
+});
+$("#btnAtualizar").addEventListener("click", () => carregar());
+
+["fPeriodo","fClasse","fStatus","fOrigem"].forEach(id => {
+  $("#"+id).addEventListener("change", () => {
+    estado.filtro.periodo = $("#fPeriodo").value;
+    estado.filtro.classe = $("#fClasse").value;
+    estado.filtro.status = $("#fStatus").value;
+    estado.filtro.origem = $("#fOrigem").value;
+    render();
+  });
+});
+$("#fBusca").addEventListener("input", () => { estado.filtro.busca = $("#fBusca").value; render(); });
+
+$("#corpoTabela").addEventListener("click", e => {
+  const tr = e.target.closest("tr[data-id]");
+  if(!tr) return;
+  const lead = estado.leads.find(l=>String(l.id) === tr.dataset.id);
+  if(lead) abrirDrawer(lead);
+});
+$("#dvFechar").addEventListener("click", fecharDrawer);
+$("#drawer").addEventListener("click", e => { if(e.target.id === "drawer") fecharDrawer(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#drawer").hidden) fecharDrawer(); });
+
+$("#dvStatus").addEventListener("click", async e => {
+  const b = e.target.closest("[data-status]"); if(!b || !aberto) return;
+  const novo = b.dataset.status;
+  try{
+    await atualizarLead({status:novo});
+    aberto.status = novo;
+    $$("#dvStatus button").forEach(x=>x.setAttribute("aria-pressed", String(x.dataset.status===novo)));
+    render(); toast("Status atualizado.");
+  }catch(ex){ toast(ex.message); }
+});
+
+$("#dvObs").addEventListener("blur", async () => {
+  if(!aberto) return;
+  const obs = $("#dvObs").value.trim();
+  if((aberto.observacao||"") === obs) return;
+  try{ await atualizarLead({observacao:obs}); aberto.observacao = obs; toast("Anotação salva."); }
+  catch(ex){ toast(ex.message); }
+});
+
+$("#dvZap").addEventListener("click", () => {
+  if(!aberto) return;
+  const num = String(aberto.whatsapp||"").replace(/\D/g,"");
+  if(num.length < 12) return toast("WhatsApp inválido neste lead.");
+  const nome = String(aberto.nome||"").split(" ")[0];
+  const txt = encodeURIComponent(`Oi ${nome}, aqui é da Boraê Viagens! Vi que você se interessou por ${aberto.destino_prioritario||"nossa próxima viagem"}. Posso te contar as datas e valores?`);
+  window.open(`https://wa.me/${num}?text=${txt}`, "_blank", "noopener");
+});
+$("#dvExcluir").addEventListener("click", excluirLead);
+$("#btnCsv").addEventListener("click", () => {
+  const leads = leadsFiltrados();
+  if(!leads.length) return toast("Nenhum lead no filtro atual.");
+  baixar(`borae-leads-${new Date().toISOString().slice(0,10)}.csv`, csvDe(leads, COLUNAS_LEAD));
+});
+$("#btnCsvRespostas").addEventListener("click", () => {
+  const respostas = respostasFiltradas();
+  if(!respostas.length) return toast("Nenhuma resposta no período.");
+  baixar(`borae-respostas-${new Date().toISOString().slice(0,10)}.csv`, csvDe(respostas, COLUNAS_RESPOSTA));
+});
+
+/* ===================== INÍCIO ===================== */
+(async function iniciar(){
+  if(DEMO){
+    $("#faixaDemo").hidden = false;
+    $("#sair").textContent = "Sair do modo demo";
+    return mostrarApp();
+  }
+  if(!configurado()){
+    const err = $("#erroLogin");
+    err.textContent = "Banco não configurado. Preencha supabaseUrl e supabaseAnonKey no arquivo config.js.";
+    err.hidden = false;
+    $("#btnEntrar").disabled = true;
+    return mostrarLogin();
+  }
+  sessao = lerSessao();
+  if(sessao && sessao.refresh_token){
+    try{
+      if(!sessao.expira || sessao.expira < Date.now() + 60000) await renovar();
+      await mostrarApp();
+      return;
+    }catch(e){ limparSessao(); }
+  }
+  mostrarLogin();
+})();
+</script>
+</body>
+</html>

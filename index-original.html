@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boraê Viagens | Qual será sua próxima aventura?</title>
+<meta name="description" content="Descubra destinos da Bahia que combinam com você e receba em primeira mão as próximas experiências da Boraê Viagens.">
+<meta name="theme-color" content="#7A1F1F">
+<meta property="og:title" content="Qual será sua próxima aventura? | Boraê Viagens">
+<meta property="og:description" content="Leva menos de 1 minuto. É gratuito.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237A1F1F'/%3E%3Ccircle cx='16' cy='15' r='7' fill='%23FFC300'/%3E%3Cpath d='M4 23q6-5 12 0t12 0' stroke='%23FFF4E0' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. TOKENS DA MARCA ===== */
+:root{
+  --vinho:#7A1F1F; --amarelo:#FFC300; --laranja:#FF6A00; --creme:#FFF4E0; --branco:#FFFFFF;
+  --texto:#3B1A16; --suave:#6E524B; --linha:#EBDCC0; --erro:#A81212;
+  --raio:16px; --fonte:'Montserrat',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+/* ===== 2. BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--fonte);font-weight:500;color:var(--texto);background:var(--creme);line-height:1.5;min-height:100vh;overflow-x:hidden}
+img{display:block;max-width:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--vinho)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:3px}
+h1,h2{font-weight:800;color:var(--vinho);line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(2rem,8vw,3.5rem)}
+h2{font-size:clamp(1.55rem,5.5vw,2.25rem)}
+h2:focus,h1:focus{outline:none}
+.sub{color:var(--suave);font-size:1rem}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
+.estreito{max-width:720px}
+
+/* ===== 3. TOPO ===== */
+.demo{background:var(--vinho);color:var(--branco);text-align:center;font-size:.75rem;font-weight:600;padding:7px 16px}
+header{padding:16px 0}
+header .wrap{display:flex;justify-content:center}
+.logo{display:flex;align-items:center;gap:9px;color:var(--vinho);font-weight:800;font-size:1.45rem;letter-spacing:-.04em;line-height:1}
+.logo small{display:block;font-size:.55rem;letter-spacing:.34em;font-weight:600;margin-top:3px}
+.logo img{max-height:46px;width:auto}
+
+/* ===== 4. TELAS E TRANSIÇÕES ===== */
+.tela{animation:entrar .35s ease both;padding-bottom:40px}
+@keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ===== 5. ABERTURA ===== */
+.hero{display:grid;gap:24px}
+.foto{position:relative;overflow:hidden;background:var(--linha)}
+.foto img{width:100%;height:100%;object-fit:cover}
+.selo{position:absolute;right:8px;top:8px;background:rgba(255,255,255,.92);color:var(--vinho);font-size:.6rem;font-weight:700;padding:3px 8px;border-radius:20px;letter-spacing:.02em}
+.hero .foto{height:clamp(180px,30vh,300px);border-radius:24px}
+.eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.18em;color:var(--vinho);display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.eyebrow::before{content:"";width:26px;height:4px;border-radius:4px;background:var(--laranja);flex:none}
+.hero p.sub{margin-top:14px}
+.beneficios{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}
+.beneficios li{background:var(--branco);border-radius:12px;padding:12px 6px;text-align:center;font-size:.74rem;font-weight:600;line-height:1.35}
+.beneficios svg{display:block;margin:0 auto 6px;color:var(--laranja)}
+.nota{text-align:center;font-size:.8rem;color:var(--suave);margin-top:10px}
+@media(min-width:900px){
+  .hero{grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding-top:16px}
+  .hero .foto{order:2;height:min(620px,72vh)}
+}
+
+/* ===== 6. BOTÕES ===== */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:14px 22px;border:0;border-radius:14px;background:var(--amarelo);color:var(--vinho);font-weight:600;font-size:1rem;text-align:center;text-decoration:none;letter-spacing:.01em;transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(1.04);transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.link{background:none;border:0;color:var(--vinho);text-decoration:underline;font-weight:600;font-size:inherit;padding:4px}
+.voltar{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--vinho);font-weight:600;min-height:44px;padding-right:12px}
+
+/* ===== 7. QUIZ ===== */
+.progresso-info{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:600;color:var(--suave)}
+.barra{height:8px;background:var(--linha);border-radius:8px;overflow:hidden;margin:4px 0 24px}
+.barra i{display:block;height:100%;background:var(--laranja);border-radius:8px;transition:width .45s ease}
+.dica{margin:8px 0 20px}
+fieldset{border:0;min-width:0}
+.opcoes{display:grid;gap:12px}
+.opcoes.fotos{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:640px){.opcoes.fotos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.opcao{position:relative;display:block;cursor:pointer}
+.opcao input{position:absolute;opacity:0;width:1px;height:1px}
+.opcao .caixa{display:flex;align-items:center;gap:14px;min-height:64px;padding:14px 16px;background:var(--branco);border:2px solid transparent;border-radius:var(--raio);font-weight:600;font-size:.98rem;transition:border-color .2s,transform .15s,background .2s;height:100%}
+.opcao:hover .caixa{transform:translateY(-2px);border-color:var(--linha)}
+.opcao input:checked+.caixa{border-color:var(--laranja);background:#FFFCF5}
+.opcao input:focus-visible+.caixa{outline:3px solid var(--vinho);outline-offset:2px}
+.opcao input:disabled+.caixa{opacity:.45;cursor:not-allowed;transform:none}
+.icone{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--creme);color:var(--vinho);flex:none}
+.marca{margin-left:auto;width:24px;height:24px;border-radius:50%;border:2px solid var(--linha);display:grid;place-items:center;flex:none;background:var(--branco);color:transparent}
+.opcao input:checked+.caixa .marca{background:var(--vinho);border-color:var(--vinho);color:var(--amarelo)}
+.fotos .caixa{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden}
+.fotos .foto{height:112px}
+.fotos .rotulo{padding:11px 12px 13px;font-size:.84rem;line-height:1.35}
+.fotos .marca{position:absolute;left:8px;top:8px}
+.fotos .selo{top:auto;bottom:6px}
+@media(min-width:640px){.fotos .foto{height:150px}}
+.acoes{position:sticky;bottom:0;background:var(--creme);padding:14px 0 calc(14px + env(safe-area-inset-bottom));margin-top:8px;z-index:3}
+.campo{margin-top:16px}
+.campo label.titulo{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.campo input[type=text],.campo input[type=tel]{width:100%;min-height:54px;padding:12px 16px;border:2px solid var(--linha);border-radius:12px;background:var(--branco);font-size:1rem}
+.campo input:focus{border-color:var(--laranja);outline:none}
+.campo input[aria-invalid=true]{border-color:var(--erro)}
+.msg-erro{color:var(--erro);font-size:.8rem;font-weight:600;margin-top:5px;min-height:0}
+
+/* ===== 8. TRANSIÇÃO ===== */
+.preparando{text-align:center;padding:12vh 0}
+.preparando svg{margin:0 auto 28px;animation:girar 6s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+.preparando .barra{max-width:280px;margin:28px auto}
+.preparando .barra i{width:0;animation:encher 1.8s ease forwards}
+@keyframes encher{to{width:100%}}
+
+/* ===== 9. RESULTADO ===== */
+.perfil{background:var(--vinho);color:var(--creme);border-radius:22px;padding:24px;margin:22px 0;position:relative;overflow:hidden}
+.perfil span{font-size:.7rem;letter-spacing:.18em;font-weight:700;color:var(--amarelo)}
+.perfil h3{font-size:1.6rem;font-weight:800;margin:6px 0 8px;line-height:1.15}
+.destinos{display:grid;gap:14px}
+.destino{background:var(--branco);border-radius:var(--raio);overflow:hidden}
+.destino .foto{height:160px}
+.destino div.txt{padding:14px 16px}
+.destino h4{color:var(--vinho);font-size:1.05rem}
+.destino p{font-size:.83rem;color:var(--suave)}
+@media(min-width:640px){.destinos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.aviso{font-size:.8rem;border-left:4px solid var(--laranja);padding:4px 0 4px 12px;margin:16px 0 26px;color:var(--suave)}
+.form{background:var(--branco);border-radius:22px;padding:24px 20px;max-width:560px;margin:0 auto}
+.form h3{color:var(--vinho);font-size:1.25rem;line-height:1.25}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-size:.82rem}
+.check input{width:24px;height:24px;flex:none;accent-color:var(--vinho)}
+.form .btn{margin-top:18px}
+.alerta{background:#FDECEA;color:var(--erro);border-radius:12px;padding:12px 14px;font-size:.84rem;font-weight:600;margin-top:16px}
+.isca{position:absolute!important;left:-9999px;opacity:0}
+.girando{width:18px;height:18px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:girar .7s linear infinite}
+
+/* ===== 10. SUCESSO ===== */
+.sucesso{text-align:center;padding-top:16px}
+.sucesso .ok{width:76px;height:76px;margin:0 auto 20px;border-radius:50%;background:var(--amarelo);display:grid;place-items:center;color:var(--vinho)}
+.sucesso>p{margin-top:14px}
+.comunidade{background:var(--branco);border-radius:22px;padding:24px 20px;margin-top:28px;text-align:left}
+.comunidade ul{list-style:none;margin:16px 0 20px;display:grid;gap:10px}
+.comunidade li{display:flex;gap:10px;font-size:.9rem}
+.comunidade li svg{color:var(--laranja);flex:none;margin-top:2px}
+
+/* ===== 11. RODAPÉ, COOKIES E POLÍTICA ===== */
+footer{text-align:center;font-size:.75rem;color:var(--suave);padding:20px;border-top:1px solid var(--linha)}
+.cookies{position:fixed;left:12px;right:12px;bottom:12px;max-width:560px;margin:0 auto;background:var(--branco);border:2px solid var(--vinho);border-radius:var(--raio);padding:10px 12px;z-index:10;font-size:.75rem;line-height:1.4}
+.cookies .linha{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.cookies button{min-height:44px;border-radius:10px;border:2px solid var(--vinho);background:var(--branco);color:var(--vinho);font-weight:600}
+body.com-cookies{padding-bottom:180px}
+@media(max-width:899px){body.com-cookies .hero .foto{height:130px}body.com-cookies .hero{gap:14px}body.com-cookies .beneficios{margin:12px 0}body.com-cookies .beneficios svg{display:none}body.com-cookies .beneficios li{padding:8px 4px}body.com-cookies .hero .foto{height:100px}}
+body.com-cookies .acoes{bottom:170px}
+dialog{width:min(620px,calc(100% - 24px));max-height:85vh;margin:auto;border:0;border-radius:20px;padding:24px;color:var(--texto);overflow:auto}
+dialog::backdrop{background:rgba(59,26,22,.65)}
+dialog h2{font-size:1.35rem;margin-bottom:12px}
+dialog h3{font-size:.95rem;color:var(--vinho);margin:14px 0 4px}
+dialog p{font-size:.84rem}
+dialog .btn{margin-top:20px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important}.preparando .barra i{width:100%}}
+</style>
+</head>
+<body>
+
+<div class="demo" id="faixaDemo" hidden>MODO DEMONSTRATIVO: webhook não configurado. Nenhum dado será enviado.</div>
+<header><div class="wrap"><div id="logo" class="logo"></div></div></header>
+<main id="app" class="wrap"></main>
+<noscript><p style="padding:24px;text-align:center">Ative o JavaScript para descobrir sua próxima aventura.</p></noscript>
+
+<footer>
+  Boraê Viagens · Da Bahia para novas experiências<br>
+  <button type="button" class="link" data-acao="politica">Política de privacidade</button>
+  <button type="button" class="link" data-acao="cookies" id="btnCookies" hidden>Preferências de rastreamento</button>
+</footer>
+
+<div class="cookies" id="cookies" role="region" aria-label="Preferências de rastreamento" hidden>
+  Podemos usar o Pixel da Meta para medir nossos anúncios? O quiz funciona normalmente se você recusar.
+  <div class="linha">
+    <button type="button" data-acao="recusar">Recusar</button>
+    <button type="button" data-acao="aceitar">Aceitar</button>
+  </div>
+</div>
+
+<dialog id="politica" aria-labelledby="polTitulo">
+  <h2 id="polTitulo">Política de privacidade</h2>
+  <p><strong>Modelo preliminar. Revise com orientação jurídica e preencha os campos entre colchetes antes de publicar.</strong></p>
+  <h3>Responsável</h3><p>Boraê Viagens, [razão social], CNPJ [número]. Contato para privacidade: [e-mail].</p>
+  <h3>Dados coletados</h3><p>Primeiro nome, WhatsApp, respostas do quiz, perfil e classificação de interesse gerados a partir delas, dados de origem da campanha (UTMs), identificador de sessão e registro do consentimento.</p>
+  <h3>Finalidades e base legal</h3><p>Contatar você sobre futuras viagens, mediante seu consentimento, e planejar excursões, inclusive priorizando contatos conforme as respostas.</p>
+  <h3>Compartilhamento</h3><p>Com fornecedores de hospedagem, automação e CRM: [listar]. Com a Meta, somente eventos de navegação e apenas se você aceitar o rastreamento. Pode haver transferência internacional de dados.</p>
+  <h3>Armazenamento no navegador</h3><p>As respostas ficam salvas temporariamente na sua sessão. Sua escolha sobre rastreamento fica salva neste navegador.</p>
+  <h3>Prazo e direitos</h3><p>Os dados são mantidos por [prazo] ou até a revogação. Pela LGPD, você pode pedir acesso, correção, exclusão e revogar o consentimento pelo contato acima.</p>
+  <button type="button" class="btn" data-acao="fechar">FECHAR</button>
+</dialog>
+
+<script>
+"use strict";
+/* =====================================================================
+   CONFIG: edite somente esta seção para colocar em produção.
+   Nunca coloque tokens, senhas ou chaves de API aqui.
+===================================================================== */
+const CONFIG = {
+  webhookUrl: "",                 // ex.: "https://seu-dominio.com/webhook/borae"  (vazio = modo demonstrativo)
+  webhookTimeoutMs: 12000,
+  webhookContentType: "application/json", // use "text/plain;charset=utf-8" com Google Apps Script
+  exigirSuccessNoJson: true,      // só confirma se a resposta for 2xx E JSON {"success": true}
+  comunidadeWhatsApp: "",         // ex.: "https://chat.whatsapp.com/XXXXXXXX"
+  metaPixelId: "",                // somente números
+  logoUrl: "",                    // ex.: "img/logo-borae.svg"
+  politicaUrl: "",                // vazio = abre o modelo interno
+  politicaVersao: "2026-12-v1",
+  ticketMinimo: 100,              // R$. Orçamento é compatível se o PISO da faixa >= este valor
+  rastreamento: {
+    ativo: true,
+    exigirConsentimento: true,
+    utms: ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"],
+    debug: false                  // true = mostra eventos no console
+  },
+  /* Fotografias: preencha "url". Vazio = ilustração provisória identificada. */
+  imagens: {
+    hero:       {url:"", alt:"Praia da Bahia com coqueiros",           cena:"praia"},
+    forte:      {url:"", alt:"Praia do Forte",                         cena:"praia"},
+    morro:      {url:"", alt:"Morro de São Paulo",                     cena:"ilha"},
+    mangue:     {url:"", alt:"Dunas de Mangue Seco",                   cena:"dunas"},
+    frades:     {url:"", alt:"Ilha dos Frades",                        cena:"ilha"},
+    chapada:    {url:"", alt:"Chapada Diamantina",                     cena:"serra"},
+    outros:     {url:"", alt:"Novos destinos na Bahia",                cena:"trilha"},
+    cachoeira:  {url:"", alt:"Cidade histórica de Cachoeira",          cena:"cidade"},
+    itacare:    {url:"", alt:"Itacaré",                                cena:"praia"},
+    expPraia:   {url:"", alt:"Praias e ilhas",                         cena:"ilha"},
+    expNatureza:{url:"", alt:"Cachoeiras e natureza",                  cena:"queda"},
+    expCultura: {url:"", alt:"Cultura e gastronomia",                  cena:"cidade"},
+    expAventura:{url:"", alt:"Aventura e trilhas",                     cena:"trilha"},
+    expRelax:   {url:"", alt:"Relaxamento e diversão",                 cena:"praia"}
+  }
+};
+
+/* ===================== DADOS: DESTINOS E PERGUNTAS ===================== */
+const DESTINOS = {
+  forte:    {nome:"Praia do Forte",      desc:"Piscinas naturais, vila charmosa e clima leve.",       exp:["praias","cultura","relax"]},
+  morro:    {nome:"Morro de São Paulo",  desc:"Ilha, mar e fim de tarde animado. Avaliar pernoite.",  exp:["praias","relax"]},
+  mangue:   {nome:"Mangue Seco",         desc:"Dunas, rio, mar e tranquilidade. Percurso longo.",     exp:["praias","aventura","relax"]},
+  frades:   {nome:"Ilha dos Frades",     desc:"Águas calmas na Baía de Todos-os-Santos.",             exp:["praias","relax"]},
+  chapada:  {nome:"Chapada Diamantina",  desc:"Cachoeiras, trilhas e mirantes. Pede pernoite.",       exp:["natureza","aventura"]},
+  cachoeira:{nome:"Cachoeira",           desc:"História, cultura e sabores do Recôncavo.",            exp:["cultura"]},
+  itacare:  {nome:"Itacaré",             desc:"Mata Atlântica, praias e aventura. Pede pernoite.",    exp:["natureza","aventura","praias"]}
+};
+
+const PERGUNTAS = [
+  {id:"destinos", titulo:"Se você pudesse viajar neste fim de semana, para onde iria?", dica:"Escolha até 3 destinos.", max:3, fotos:true, opcoes:[
+    ["forte","Praia do Forte","forte"],["morro","Morro de São Paulo","morro"],["mangue","Mangue Seco","mangue"],
+    ["frades","Ilha dos Frades","frades"],["chapada","Chapada Diamantina","chapada"],["outros","Quero descobrir outros destinos","outros"]]},
+  {id:"experiencia", titulo:"Que tipo de experiência mais combina com você?", fotos:true, opcoes:[
+    ["praias","Praias e ilhas","expPraia"],["natureza","Cachoeiras e natureza","expNatureza"],["cultura","Cultura e gastronomia","expCultura"],
+    ["aventura","Aventura e trilhas","expAventura"],["relax","Relaxamento e diversão","expRelax"]]},
+  {id:"companhia", titulo:"Com quem você gostaria de viver sua próxima aventura?", opcoes:[
+    ["sozinho","Vou sozinho(a)","pessoa"],["parceiro","Com meu parceiro(a)","coracao"],["amigos","Com amigos","grupo"],["familia","Com minha família","casa"]]},
+  {id:"quantidade", titulo:"Quantas pessoas provavelmente viajariam, incluindo você?", opcoes:[
+    ["1","Apenas eu","pessoa"],["2","2 pessoas","coracao"],["3-4","3 a 4 pessoas","grupo"],["5+","5 pessoas ou mais","grupo"]]},
+  {id:"investimento", titulo:"Quanto você investiria por pessoa em um bate e volta com transporte e organização inclusos?", dica:"É só para planejarmos. Não são preços de viagens à venda.", opcoes:[
+    ["ate99","Até R$ 99","carteira"],["100-149","Entre R$ 100 e R$ 149","carteira"],["150-199","Entre R$ 150 e R$ 199","carteira"],
+    ["200-299","Entre R$ 200 e R$ 299","carteira"],["300+","Acima de R$ 300, dependendo da experiência","carteira"]]},
+  {id:"prazo", titulo:"Quando seria o momento ideal para sua próxima viagem?", opcoes:[
+    ["15","Nos próximos 15 dias","calendario"],["30","Nos próximos 30 dias","calendario"],["60","Nos próximos 60 dias","calendario"],
+    ["90","Nos próximos 3 meses","calendario"],["pesquisando","Ainda estou pesquisando","busca"]]},
+  {id:"embarque", titulo:"De onde você gostaria de embarcar?", opcoes:[
+    ["salvador","Salvador","local"],["lauro","Lauro de Freitas","local"],["camacari","Camaçari","local"],["simoes","Simões Filho","local"],["outra","Outra cidade","local"]]}
+];
+
+const PERFIS = {
+  tropical: {nome:"Explorador Tropical",           desc:"Seu lugar é perto do mar: sol, água morna e dias que passam no ritmo certo."},
+  natureza: {nome:"Aventureiro da Natureza",       desc:"Você se anima com trilhas, água doce e paisagens que valem cada passo."},
+  cultural: {nome:"Viajante Cultural",             desc:"Para você, viajar é provar sabores, ouvir histórias e viver o jeito de cada lugar."},
+  novos:    {nome:"Explorador de Novos Destinos",  desc:"Sua curiosidade pede caminhos diferentes e lugares que ainda vão te surpreender."}
+};
+const COMPANHIA_TXT = {sozinho:"E ir sozinho(a) pode render ótimas novas amizades.",parceiro:"Um ótimo plano para viver a dois.",amigos:"Já pode ir chamando a turma.",familia:"Perfeito para criar lembranças em família."};
+
+/* ===================== ÍCONES E ILUSTRAÇÕES (SVG) ===================== */
+const ico = (p,t=22) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICONES = {
+  pessoa:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  grupo:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 5a3.5 3.5 0 010 6.5M18 14c2.500.8 4 2.800 4 6"/>',
+  coracao:'<path d="M12 20S3 14.500 3 8.500A4.500 4.500 0 0112 6a4.500 4.500 0 019 2.500C21 14.500 12 20 12 20z"/>',
+  casa:'<path d="M3 11l9-7 9 7M5 10v10h14V10"/>',
+  carteira:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h1"/>',
+  calendario:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  busca:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  local:'<path d="M12 21s-7-6-7-12a7 7 0 0114 0c0 6-7 12-7 12z"/><circle cx="12" cy="9" r="2.500"/>',
+  mapa:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  voltar:'<path d="M15 5l-7 7 7 7"/>',
+  seta:'<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+const SOL = (t) => `<svg width="${t}" height="${t}" viewBox="0 0 40 40" aria-hidden="true"><g stroke="#FF6A00" stroke-width="3" stroke-linecap="round"><path d="M20 2v5M20 33v5M2 20h5M33 20h5M7.300 7.300l3.500 3.500M29.200 29.200l3.500 3.500M32.700 7.300l-3.500 3.500M10.800 29.200l-3.500 3.500"/></g><circle cx="20" cy="20" r="9" fill="#FFC300"/></svg>`;
+
+function ilustracao(cena){
+  const mar = '<path d="M0 170q100-18 200 0t200 0v130H0z" fill="#12879A"/>';
+  const palmeira = '<path d="M322 260q4-80-18-125" stroke="#7A1F1F" stroke-width="9" fill="none"/><path d="M304 137q-45-22-66 12q35-16 66-12q-18-45-58-34q36 4 58 34q10-48 54-38q-37 8-54 38q35-27 62 4q-32-14-62-4z" fill="#1F6B45"/>';
+  const cenas = {
+    praia: mar+'<path d="M0 232q150-45 400 5v63H0z" fill="#F6D28B"/>'+palmeira,
+    ilha:  mar+'<path d="M60 182q90-90 220 0z" fill="#2F7D4F"/><path d="M0 245q200-30 400 0v55H0z" fill="#3BAFB5"/><path d="M95 225h70l-14 17h-42zM128 222v-48l32 40z" fill="#FFF4E0"/>',
+    dunas: mar+'<path d="M0 215q110-85 240 15t160-30v100H0z" fill="#F2B861"/><path d="M0 262q160-60 400 8v30H0z" fill="#F8D595"/>',
+    serra: '<path d="M0 210L50 105h95l35 80 40-65h90l35 70 55-35v145H0z" fill="#9A4A2C"/><path d="M0 230q130-45 250 5t150-5v70H0z" fill="#2F7D4F"/>',
+    queda: '<path d="M0 90h150l20 210H0zM400 70H230l-20 230h190z" fill="#2F6B45"/><path d="M150 90h80l-20 180h-40z" fill="#BFE8EA"/><ellipse cx="195" cy="275" rx="140" ry="38" fill="#12879A"/>',
+    cidade:'<path d="M0 230h400v70H0z" fill="#8C5A45"/><path d="M20 240V145l40-30 40 30v95z" fill="#FF6A00"/><path d="M105 240V120h80v120z" fill="#FFF4E0"/><path d="M190 240V90l30-45 30 45v150z" fill="#7A1F1F"/><path d="M255 240V140l65-28v128z" fill="#12879A"/><path d="M325 240v-80h55v80z" fill="#FFC300"/><path d="M40 170h18v28H40zM125 145h16v28h-16zM155 145h16v28h-16zM211 120h18v30h-18zM275 165h18v28h-18z" fill="#3B1A16"/>',
+    trilha:'<path d="M0 215l110-100 90 90 80-120 120 125v90H0z" fill="#2F7D4F"/><path d="M0 250q200-50 400 0v50H0z" fill="#1F6B45"/><path d="M180 300q90-35 10-55t70-45" stroke="#F8D595" stroke-width="10" fill="none" stroke-linecap="round"/>'
+  };
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#FFD66B"/><circle cx="95" cy="82" r="38" fill="#FF6A00"/>${cenas[cena]||cenas.praia}</svg>`;
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+}
+function foto(chave, prioridade){
+  const f = CONFIG.imagens[chave], src = f.url || ilustracao(f.cena);
+  return `<span class="foto" style="display:block"><img src="${esc(src)}" alt="${esc(f.alt)}" data-chave="${chave}" width="400" height="300" decoding="async" ${prioridade?'fetchpriority="high"':'loading="lazy"'}>${f.url?'':'<span class="selo">Imagem provisória</span>'}</span>`;
+}
+
+/* ===================== UTILITÁRIOS E ESTADO ===================== */
+const $ = (s,c=document) => c.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const loja = {
+  ler(tipo,k){ try{ return JSON.parse(window[tipo].getItem(k)); }catch(e){ return null; } },
+  gravar(tipo,k,v){ try{ window[tipo].setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+const novoId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "s-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+const CHAVE = "borae_sessao_v1";
+const estado = Object.assign(
+  {sessionId:novoId(), tela:"inicio", passo:0, respostas:{destinos:[]}, outraCidade:"", utm:{}, eventos:[], enviado:null},
+  loja.ler("sessionStorage",CHAVE) || {}
+);
+const salvar = () => loja.gravar("sessionStorage",CHAVE,estado);
+const rascunho = {nome:"", telefone:"", consentimento:false}; // dados pessoais ficam só em memória
+let enviando = false, timerPreparo = null;
+
+function capturarUtms(){
+  const p = new URLSearchParams(location.search);
+  if(CONFIG.rastreamento.utms.some(k => p.get(k))){     // nova campanha substitui o conjunto inteiro
+    estado.utm = {};
+    CONFIG.rastreamento.utms.forEach(k => estado.utm[k] = (p.get(k)||"").slice(0,200));
+  }
+}
+
+/* ===================== TRACKING (META PIXEL) ===================== */
+const Tracking = {
+  carregado:false,
+  configurado(){ return CONFIG.rastreamento.ativo && /^\d{5,20}$/.test(CONFIG.metaPixelId); },
+  escolha(){ return loja.ler("localStorage","borae_rastreio") || this.memoria || null; },
+  permitido(){ return this.configurado() && (!CONFIG.rastreamento.exigirConsentimento || this.escolha()==="sim"); },
+  carregar(){
+    if(this.carregado || !this.permitido()) return;
+    this.carregado = true;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq.disablePushState = true;                           // evita PageView automático a cada tela
+    fbq('set','autoConfig',false,CONFIG.metaPixelId);      // evita coleta automática de cliques e formulários
+    fbq('init',CONFIG.metaPixelId);
+    this.pageView();
+    if(estado.tela==="inicio") this.evento("ViewContent",{content_name:"apresentacao"},"view");
+  },
+  pageView(){ if(!this.paginaEnviada){ this.paginaEnviada=true; this.enviar("PageView"); } },
+  /* chave = deduplicação por sessão. Nunca inclua dados pessoais em params. */
+  evento(nome, params={}, chave=nome, eventId){
+    if(!this.permitido() || estado.eventos.includes(chave)) return;
+    estado.eventos.push(chave); salvar();
+    this.enviar(nome, params, eventId);
+  },
+  enviar(nome, params={}, eventId){
+    if(CONFIG.rastreamento.debug) console.log("[pixel]",nome,params);
+    if(!window.fbq) return;
+    const padrao = ["PageView","ViewContent","Lead"].includes(nome);
+    fbq(padrao?"track":"trackCustom", nome, params, {eventID: eventId || estado.sessionId+"-"+nome});
+  },
+  decidir(v){
+    this.memoria = v; loja.gravar("localStorage","borae_rastreio",v);
+    mostrarCookies(false);
+    if(v==="sim"){ if(this.carregado && window.fbq) fbq('consent','grant'); else this.carregar(); }
+    else if(window.fbq) fbq('consent','revoke');
+  }
+};
+function mostrarCookies(v){ $("#cookies").hidden=!v; document.body.classList.toggle("com-cookies",v); }
+
+/* ===================== INTELIGÊNCIA: PERFIL E LEAD SCORE ===================== */
+function recomendar(r){
+  const pts = {tropical:0,natureza:0,cultural:0,novos:0};
+  const porExp = {praias:"tropical",relax:"tropical",natureza:"natureza",aventura:"natureza",cultura:"cultural"};
+  const porDest = {forte:"tropical",morro:"tropical",mangue:"tropical",frades:"tropical",chapada:"natureza",outros:"novos"};
+  pts[porExp[r.experiencia]] += 3;
+  r.destinos.forEach(d => pts[porDest[d]] += (d==="outros" ? 2 : 1));
+  if(r.destinos.length===1 && r.destinos[0]==="outros") pts.novos += 3;
+  const perfil = Object.keys(pts).sort((a,b)=>pts[b]-pts[a])[0];
+  const destinos = Object.keys(DESTINOS).map(k => {
+    let n = 0;
+    if(r.destinos.includes(k)) n += 5;
+    if(DESTINOS[k].exp.includes(r.experiencia)) n += 4;
+    if(DESTINOS[k].exp[0]===r.experiencia) n += 1;
+    if(r.destinos.includes("outros") && (k==="cachoeira"||k==="itacare")) n += 2;
+    return {k,n};
+  }).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,3).map(x=>x.k);
+  return {perfil, destinos};
+}
+const FAIXAS = {"ate99":{piso:0,pts:5},"100-149":{piso:100,pts:20},"150-199":{piso:150,pts:25},"200-299":{piso:200,pts:30},"300+":{piso:300,pts:30}};
+const PRAZOS = {"15":{dias:15,pts:50},"30":{dias:30,pts:45},"60":{dias:60,pts:30},"90":{dias:90,pts:20},"pesquisando":{dias:null,pts:5}};
+const GRUPOS = {"1":{min:1,max:1,pts:5},"2":{min:2,max:2,pts:10},"3-4":{min:3,max:4,pts:15},"5+":{min:5,max:null,pts:20}};
+function qualificar(r){
+  const f=FAIXAS[r.investimento], p=PRAZOS[r.prazo], g=GRUPOS[r.quantidade];
+  const compativel = f.piso >= CONFIG.ticketMinimo;
+  let classe = "FRIO";
+  if(p.dias!==null && p.dias<=30 && compativel) classe="QUENTE";
+  else if(p.dias!==null && p.dias<=90) classe="MORNO";
+  return {score:f.pts+p.pts+g.pts, classe, compativel, passageiros:{min:g.min,max:g.max,grupo:g.min>1}};
+}
+const rotulo = (id,v) => PERGUNTAS.find(q=>q.id===id).opcoes.find(o=>o[0]===v)[1];
+const respondida = q => {
+  const v = estado.respostas[q.id];
+  const ok = q.max ? Array.isArray(v) && v.length>0 : q.opcoes.some(o=>o[0]===v);
+  return ok && !(q.id==="embarque" && v==="outra" && estado.outraCidade.trim().length<2);
+};
+const completo = () => PERGUNTAS.every(respondida);
+
+/* ===================== NAVEGAÇÃO ===================== */
+function ir(tela, passo=estado.passo, modo="push"){
+  clearTimeout(timerPreparo);
+  estado.tela=tela; estado.passo=passo; salvar();
+  if(modo!=="nenhum") history[modo==="push"?"pushState":"replaceState"]({tela,passo},"");
+  render();
+}
+window.addEventListener("popstate", e => {
+  const s = e.state || {tela:"inicio",passo:0};
+  if(estado.enviado) return ir("sucesso",0,"replace");
+  if(s.tela==="preparando") return ir("quiz",PERGUNTAS.length-1,"replace");
+  if(s.tela==="resultado" && !completo()) return ir("inicio",0,"replace");
+  ir(s.tela==="sucesso"?"inicio":s.tela, s.passo, "nenhum");
+});
+function render(){
+  const app=$("#app");
+  ({inicio:telaInicio, quiz:telaQuiz, preparando:telaPreparando, resultado:telaResultado, sucesso:telaSucesso}[estado.tela])(app);
+  window.scrollTo(0,0);
+  if(render.jaRenderizou){ const t=$("h1,h2",app); if(t){ t.tabIndex=-1; t.focus({preventScroll:true}); } }
+  render.jaRenderizou=true;
+}
+
+/* ===================== TELAS ===================== */
+function telaInicio(app){
+  const temRespostas = estado.respostas.destinos.length>0;
+  app.innerHTML = `<section class="tela hero">
+    ${foto("hero",true)}
+    <div>
+      <p class="eyebrow">DA BAHIA PARA NOVAS EXPERIÊNCIAS</p>
+      <h1>Qual será sua próxima aventura?</h1>
+      <p class="sub">Descubra destinos que combinam com você e receba em primeira mão as próximas experiências da Boraê Viagens.</p>
+      <ul class="beneficios">
+        <li>${ico(ICONES.mapa)}Novos destinos</li><li>${ico(ICONES.carteira)}Viagens acessíveis</li><li>${ico(ICONES.grupo)}Experiências em grupo</li>
+      </ul>
+      <button type="button" class="btn" id="comecar">BORAÊ DESCOBRIR! ${ico(ICONES.seta,20)}</button>
+      <p class="nota">Leva menos de 1 minuto. É gratuito.</p>
+      ${temRespostas?'<p class="nota">Suas respostas continuam salvas nesta sessão.</p>':''}
+    </div></section>`;
+  $("#comecar").onclick = () => {
+    Tracking.evento("QuizStart");
+    const i = PERGUNTAS.findIndex(q=>!respondida(q));
+    i<0 ? ir("resultado") : ir("quiz",i);
+  };
+  Tracking.evento("ViewContent",{content_name:"apresentacao"},"view");
+}
+
+function telaQuiz(app){
+  const i=estado.passo, q=PERGUNTAS[i], multi=!!q.max, atual=estado.respostas[q.id];
+  const opcoes = q.opcoes.map(([v,texto,midia]) => {
+    const marcado = multi ? (atual||[]).includes(v) : atual===v;
+    return `<label class="opcao"><input type="${multi?'checkbox':'radio'}" name="${q.id}" value="${v}" ${marcado?'checked':''}>
+      <span class="caixa">${q.fotos?foto(midia,i===0):`<span class="icone">${ico(ICONES[midia])}</span>`}
+      <span class="rotulo">${texto}</span><span class="marca">${ico(ICONES.check,14)}</span></span></label>`;
+  }).join("");
+  app.innerHTML = `<section class="tela wrap estreito" style="padding-left:0;padding-right:0">
+    <div class="progresso-info"><button type="button" class="voltar" id="voltar">${ico(ICONES.voltar,18)}Voltar</button><span>Pergunta ${i+1} de ${PERGUNTAS.length}</span></div>
+    <div class="barra" role="progressbar" aria-label="Progresso do quiz" aria-valuemin="0" aria-valuemax="${PERGUNTAS.length}" aria-valuenow="${i}"><i style="width:${i/PERGUNTAS.length*100}%"></i></div>
+    <form id="fq" novalidate>
+      <h2 id="tq">${q.titulo}</h2>
+      <p class="sub dica" id="dica" aria-live="polite">${q.dica||"Escolha uma opção."}</p>
+      <fieldset aria-labelledby="tq"><div class="opcoes ${q.fotos?'fotos':''}">${opcoes}</div></fieldset>
+      ${q.id==="embarque"?`<div class="campo" id="campoCidade" hidden><label class="titulo" for="cidade">Qual é a sua cidade?</label>
+        <input type="text" id="cidade" maxlength="60" autocomplete="address-level2" value="${esc(estado.outraCidade)}"></div>`:''}
+      <div class="acoes"><button type="submit" class="btn" id="avancar">${i===PERGUNTAS.length-1?'VER MINHAS SUGESTÕES':'CONTINUAR'} ${ico(ICONES.seta,20)}</button></div>
+    </form></section>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ const b=$(".barra i",app); if(b) b.style.width=((i+(respondida(q)?1:0))/PERGUNTAS.length*100)+"%"; }));
+  const form=$("#fq");
+  function atualizar(){
+    if(multi){
+      const n=(estado.respostas[q.id]||[]).length;
+      form.querySelectorAll("input[type=checkbox]").forEach(c => c.disabled = !c.checked && n>=q.max);
+      $("#dica").textContent = n ? `${n} de ${q.max} destinos escolhidos.` : q.dica;
+    }
+    if(q.id==="embarque") $("#campoCidade").hidden = estado.respostas.embarque!=="outra";
+    $("#avancar").disabled = !respondida(q);
+  }
+  form.addEventListener("change", e => {
+    if(e.target.name!==q.id) return;
+    estado.respostas[q.id] = multi ? [...form.querySelectorAll(`input[name=${q.id}]:checked`)].map(c=>c.value) : e.target.value;
+    salvar(); atualizar();
+    $(".barra i").style.width=((i+(respondida(q)?1:0))/PERGUNTAS.length*100)+"%";
+    if(q.id==="embarque" && e.target.value==="outra") $("#cidade").focus();
+  });
+  const cidade=$("#cidade");
+  if(cidade) cidade.oninput = () => { estado.outraCidade=cidade.value; salvar(); atualizar(); };
+  form.onsubmit = e => {
+    e.preventDefault();
+    if(!respondida(q)) return;
+    Tracking.evento("QuizStep",{step:i+1,step_name:q.id},"step"+(i+1),estado.sessionId+"-step"+(i+1));
+    if(i<PERGUNTAS.length-1) return ir("quiz",i+1);
+    if(!completo()) return ir("quiz",PERGUNTAS.findIndex(x=>!respondida(x)));
+    Tracking.evento("QuizComplete");
+    ir("preparando");
+  };
+  $("#voltar").onclick = () => history.back();
+  atualizar();
+}
+
+function telaPreparando(app){
+  app.innerHTML = `<section class="tela preparando" role="status">${SOL(84)}
+    <h2>Estamos preparando suas próximas possibilidades de viagem...</h2>
+    <div class="barra"><i></i></div></section>`;
+  timerPreparo = setTimeout(()=>ir("resultado",estado.passo,"replace"),1800);
+}
+
+function telaResultado(app){
+  const r=estado.respostas, rec=recomendar(r), p=PERFIS[rec.perfil];
+  app.innerHTML = `<section class="tela">
+    <div class="estreito" style="margin:0 auto">
+      <button type="button" class="voltar" id="voltar">${ico(ICONES.voltar,18)}Rever respostas</button>
+      <h2>Sua próxima aventura está mais perto do que você imagina!</h2>
+      <p class="sub" style="margin-top:12px">Encontramos experiências que combinam com você. Entre para a lista de interessados da Boraê e receba nossas próximas viagens em primeira mão.</p>
+      <div class="perfil"><span>SEU PERFIL DE VIAJANTE</span><h3>${p.nome}</h3><p>${p.desc} ${COMPANHIA_TXT[r.companhia]}</p></div>
+    </div>
+    <div class="destinos">${rec.destinos.map(k=>`<article class="destino">${foto(k)}<div class="txt"><h4>${DESTINOS[k].nome}</h4><p>${DESTINOS[k].desc}</p></div></article>`).join("")}</div>
+    <p class="aviso">Estes destinos são sugestões com base nas suas respostas e ainda não representam excursões confirmadas.</p>
+    <form class="form" id="lead" novalidate>
+      <h3>Quer receber as próximas viagens em primeira mão?</h3>
+      <div class="campo"><label class="titulo" for="nome">Primeiro nome</label>
+        <input type="text" id="nome" name="nome" autocomplete="given-name" maxlength="40" aria-describedby="e-nome" value="${esc(rascunho.nome)}"><p class="msg-erro" id="e-nome"></p></div>
+      <div class="campo"><label class="titulo" for="telefone">WhatsApp com DDD</label>
+        <input type="tel" id="telefone" name="telefone" inputmode="numeric" autocomplete="tel-national" placeholder="(71) 90000-0000" aria-describedby="e-telefone" value="${esc(rascunho.telefone)}"><p class="msg-erro" id="e-telefone"></p></div>
+      <input class="isca" type="text" name="empresa_site" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="check"><input type="checkbox" id="consentimento" aria-describedby="e-consentimento" ${rascunho.consentimento?'checked':''}>
+        <div><label for="consentimento">Autorizo a Boraê Viagens a entrar em contato pelo WhatsApp sobre futuras viagens.</label>
+        <button type="button" class="link" data-acao="politica">Ler a política de privacidade</button></div></div>
+      <p class="msg-erro" id="e-consentimento"></p>
+      <div class="alerta" id="falha" role="alert" hidden></div>
+      <button type="submit" class="btn" id="enviar">QUERO RECEBER OS PRÓXIMOS DESTINOS</button>
+      <p class="nota">Cadastro gratuito e sem compromisso.</p>
+    </form></section>`;
+  $("#voltar").onclick = () => ir("quiz",PERGUNTAS.length-1);
+  const f=$("#lead"), tel=$("#telefone");
+  tel.addEventListener("input",()=>{
+    const antes = tel.value.slice(0,tel.selectionStart).replace(/\D/g,"").length, noFim = tel.selectionStart===tel.value.length;
+    tel.value = mascarar(tel.value);
+    if(!noFim){ let pos=0,n=0; while(pos<tel.value.length && n<antes){ if(/\d/.test(tel.value[pos])) n++; pos++; } tel.setSelectionRange(pos,pos); }
+  });
+  f.addEventListener("input",e=>{
+    rascunho.nome=$("#nome").value; rascunho.telefone=tel.value; rascunho.consentimento=$("#consentimento").checked;
+    if(e.target.id) erro(e.target.id,"");
+  });
+  f.onsubmit = enviarLead;
+}
+
+function telaSucesso(app){
+  const demo = estado.enviado && estado.enviado.demo;
+  const link = /^https:\/\//i.test(CONFIG.comunidadeWhatsApp) ? CONFIG.comunidadeWhatsApp : "";
+  app.innerHTML = `<section class="tela sucesso estreito" style="margin:0 auto">
+    <div class="ok">${ico(ICONES.check,38)}</div>
+    ${demo?'<p class="alerta" style="margin:0 0 18px">SIMULAÇÃO: nenhum cadastro foi realizado nem enviado. Abaixo está a prévia da tela de confirmação.</p>':''}
+    <h1>${demo?'Prévia: ':''}Você agora faz parte da Boraê!</h1>
+    <p class="sub">Prepare-se para descobrir novos lugares, conhecer pessoas e viver experiências inesquecíveis.</p>
+    <div class="comunidade"><h2 style="font-size:1.25rem">Comunidade gratuita no WhatsApp</h2>
+      <p class="sub" style="font-size:.85rem">A entrada é opcional.</p>
+      <ul>${["Receba novos destinos em primeira mão.","Conheça nossas condições de lançamento.","Acompanhe o calendário de viagens.","Descubra novas experiências."].map(t=>`<li>${ico(ICONES.check,18)}${t}</li>`).join("")}</ul>
+      ${link?`<a class="btn" id="entrar" href="${esc(link)}" target="_blank" rel="noopener noreferrer">ENTRAR NA COMUNIDADE BORAÊ</a>`
+            :`<button type="button" class="btn" disabled>ENTRAR NA COMUNIDADE BORAÊ</button><p class="nota">O link da comunidade será disponibilizado em breve.</p>`}
+    </div></section>`;
+  const b=$("#entrar"); if(b) b.onclick = () => Tracking.evento("JoinCommunityClick");
+}
+
+/* ===================== FORMULÁRIO E VALIDAÇÃO ===================== */
+const DDDS = "11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99".split(" ");
+function digitos(v){
+  let d=v.replace(/\D/g,"");
+  if(v.trim().startsWith("+55") || (d.length>11 && d.startsWith("55"))) d=d.slice(2);
+  return d.slice(0,11);
+}
+function mascarar(v){
+  if(/^\+5?5?$/.test(v.trim())) return v;
+  const d=digitos(v);
+  if(!d) return "";
+  if(d.length<=2) return "("+d;
+  if(d.length<=7) return `(${d.slice(0,2)}) ${d.slice(2)}`;
+  return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+}
+const telefoneValido = d => d.length===11 && DDDS.includes(d.slice(0,2)) && d[2]==="9" && !/^(\d)\1{7}$/.test(d.slice(3));
+const nomeValido = n => /^\p{L}[\p{L}' -]{1,39}$/u.test(n);
+function erro(id,msg){
+  const m=$("#e-"+id), c=$("#"+id);
+  if(m) m.textContent=msg;
+  if(c) c.setAttribute("aria-invalid",msg?"true":"false");
+}
+function montarPayload(nome,tel){
+  const r=estado.respostas, rec=recomendar(r), q=qualificar(r);
+  const utm={}; CONFIG.rastreamento.utms.forEach(k=>utm[k]=estado.utm[k]||"");
+  const agora=new Date().toISOString();
+  return Object.assign({
+    nome, whatsapp:"+55"+tel,
+    destinos_selecionados:r.destinos.map(v=>rotulo("destinos",v)),
+    tipo_experiencia:rotulo("experiencia",r.experiencia),
+    companhia:rotulo("companhia",r.companhia),
+    quantidade_passageiros:rotulo("quantidade",r.quantidade),
+    passageiros_min:q.passageiros.min, passageiros_max:q.passageiros.max, potencial_grupo:q.passageiros.grupo,
+    faixa_investimento:rotulo("investimento",r.investimento),
+    orcamento_compativel:q.compativel, ticket_minimo_aplicado:CONFIG.ticketMinimo,
+    intencao_viagem:rotulo("prazo",r.prazo),
+    cidade_embarque:r.embarque==="outra"?estado.outraCidade.trim():rotulo("embarque",r.embarque),
+    perfil_recomendado:PERFIS[rec.perfil].nome,
+    destinos_recomendados:rec.destinos.map(k=>DESTINOS[k].nome),
+    lead_score:q.score, classificacao_comercial:q.classe,
+    data_hora_cadastro:agora,
+    consentimento_contato:true, consentimento_data_hora:agora,
+    consentimento_rastreamento:Tracking.permitido(),
+    versao_politica_privacidade:CONFIG.politicaVersao,
+    session_id:estado.sessionId
+  }, utm);
+}
+async function postar(payload){
+  if(!/^https:\/\//i.test(CONFIG.webhookUrl)) throw new Error("config");
+  const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),CONFIG.webhookTimeoutMs);
+  try{
+    const resp=await fetch(CONFIG.webhookUrl,{method:"POST",headers:{"Content-Type":CONFIG.webhookContentType},body:JSON.stringify(payload),signal:ctrl.signal,credentials:"omit"});
+    if(!resp.ok) throw new Error("http");
+    if(CONFIG.exigirSuccessNoJson){
+      const j=await resp.json();
+      if(!j || j.success!==true) throw new Error("recusado");
+    }
+  } finally { clearTimeout(t); }
+}
+async function enviarLead(e){
+  e.preventDefault();
+  if(enviando || estado.enviado) return;
+  const form=e.target, nome=$("#nome").value.trim().replace(/\s+/g," "), tel=digitos($("#telefone").value);
+  const erros={
+    nome: nomeValido(nome)?"":"Digite seu primeiro nome (apenas letras).",
+    telefone: telefoneValido(tel)?"":"Digite um celular válido com DDD. Ex.: (71) 9XXXX-XXXX.",
+    consentimento: $("#consentimento").checked?"":"Marque a autorização para receber o contato."
+  };
+  Object.entries(erros).forEach(([k,v])=>erro(k,v));
+  const primeiro=Object.keys(erros).find(k=>erros[k]);
+  if(primeiro) return $("#"+primeiro).focus();
+  const falha=$("#falha"), botao=$("#enviar");
+  if(form.elements.empresa_site.value){ falha.textContent="Não foi possível enviar. Recarregue a página e tente novamente."; falha.hidden=false; return; }
+  enviando=true; falha.hidden=true; botao.disabled=true; botao.innerHTML='<span class="girando"></span> Enviando...'; form.setAttribute("aria-busy","true");
+  try{
+    const payload=montarPayload(nome,tel), demo=!CONFIG.webhookUrl.trim();
+    if(demo){ console.info("[Boraê DEMO] Payload que seria enviado:",payload); await new Promise(r=>setTimeout(r,600)); }
+    else await postar(payload);
+    estado.enviado={demo,classe:payload.classificacao_comercial};
+    rascunho.nome=rascunho.telefone=""; rascunho.consentimento=false; salvar();
+    if(!demo){
+      Tracking.evento("Lead",{},"Lead",estado.sessionId+"-Lead");
+      if(payload.classificacao_comercial==="QUENTE") Tracking.evento("QualifiedLead");
+    }
+    ir("sucesso",0,"replace");
+  }catch(err){
+    falha.textContent = err.name==="AbortError" ? "O envio demorou demais e não foi confirmado. Tente novamente."
+      : err.message==="config" ? "Cadastro indisponível no momento. Tente novamente mais tarde."
+      : "Não conseguimos confirmar seu cadastro. Verifique a conexão e tente novamente.";
+    falha.hidden=false; botao.disabled=false; botao.textContent="QUERO RECEBER OS PRÓXIMOS DESTINOS"; form.removeAttribute("aria-busy");
+  }finally{ enviando=false; }
+}
+
+/* ===================== INICIALIZAÇÃO ===================== */
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-acao]"); if(!a) return;
+  const acao=a.dataset.acao, d=$("#politica");
+  if(acao==="politica"){
+    if(CONFIG.politicaUrl) window.open(CONFIG.politicaUrl,"_blank","noopener");
+    else if(d.showModal) d.showModal(); else d.setAttribute("open","");
+  }
+  if(acao==="fechar"){ d.close ? d.close() : d.removeAttribute("open"); }
+  if(acao==="aceitar") Tracking.decidir("sim");
+  if(acao==="recusar") Tracking.decidir("nao");
+  if(acao==="cookies") mostrarCookies(true);
+});
+/* se uma foto falhar, volta para a ilustração provisória */
+document.addEventListener("error",e=>{
+  const img=e.target;
+  if(img.tagName==="IMG" && img.dataset.chave && !img.src.startsWith("data:")) img.src=ilustracao(CONFIG.imagens[img.dataset.chave].cena);
+},true);
+
+(function iniciar(){
+  const logo=$("#logo");
+  const texto=`${SOL(34)}<span>Boraê<small>VIAGENS</small></span>`;
+  if(CONFIG.logoUrl){ const i=new Image(); i.alt="Boraê Viagens"; i.onerror=()=>logo.innerHTML=texto; i.src=CONFIG.logoUrl; logo.appendChild(i); }
+  else logo.innerHTML=texto;
+  $("#faixaDemo").hidden=!!CONFIG.webhookUrl.trim();
+  if(!estado.respostas || !Array.isArray(estado.respostas.destinos)) estado.respostas={destinos:[]};
+  capturarUtms();
+  if(Tracking.configurado()){
+    $("#btnCookies").hidden=!CONFIG.rastreamento.exigirConsentimento;
+    if(CONFIG.rastreamento.exigirConsentimento && !Tracking.escolha()) mostrarCookies(true);
+  }
+  if(estado.enviado) estado.tela="sucesso";
+  else if(estado.tela==="sucesso") estado.tela="inicio";
+  if(["resultado","preparando"].includes(estado.tela)) estado.tela = completo()?"resultado":"inicio";
+  if(!PERGUNTAS[estado.passo]) estado.passo=0;
+  /* reconstrói o histórico para o botão voltar funcionar após recarregar */
+  history.replaceState({tela:"inicio",passo:0},"");
+  if(estado.tela==="quiz") for(let i=0;i<=estado.passo;i++) history.pushState({tela:"quiz",passo:i},"");
+  else if(estado.tela==="resultado") history.pushState({tela:"resultado",passo:estado.passo},"");
+  salvar();
+  render();
+  Tracking.carregar();
+})();
+</script>
+</body>
+</html>

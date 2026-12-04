@@ -1,0 +1,124 @@
+GUIA — COLOCAR O BANCO NO AR (SUPABASE) — 20 MINUTOS
+=====================================================
+O quiz continua sendo um site estático (Vercel/Hostinger). O Supabase entra só
+como banco + login. Não existe servidor para manter.
+
+PASSO 1 — CRIAR O PROJETO
+  1. supabase.com → New project
+  2. Nome: borae-quiz
+  3. Database Password: gere e GUARDE (não é a senha do painel)
+  4. Region: South America (São Paulo) — sa-east-1. Reduz transferência
+     internacional e simplifica a conversa de LGPD.
+  5. Plano Free é suficiente para validar (500 MB, 50 mil usuários/mês).
+
+PASSO 2 — CRIAR AS TABELAS (1 minuto)
+  1. No projeto: SQL Editor → New query
+  2. Cole TODO o conteúdo de supabase.sql
+  3. Run (F5). Deve aparecer "Success. No rows returned".
+
+PASSO 3 — CRIAR SEU USUÁRIO DE ADMIN
+  1. Authentication → Users → Add user → Create new user
+  2. E-mail: seu e-mail
+  3. Senha: forte (mín. 10 caracteres)
+  4. Marque "Auto Confirm User" (senão o login falha antes de confirmar o e-mail)
+  É esse e-mail/senha que você usa em admin.html. Não existe cadastro público.
+
+PASSO 4 — PEGAR AS CHAVES
+  1. Settings (engrenagem) → API
+  2. Copie "Project URL"  → ex.: https://abcdefghijk.supabase.co
+  3. Copie "anon public"  → chave longa começando com eyJ...
+  4. NUNCA use a "service_role" no site. Ela ignora todas as regras de acesso.
+
+PASSO 5 — COLAR NO config.js
+  window.BORAE_CONFIG = {
+    supabaseUrl:     "https://SEU-PROJETO.supabase.co",
+    supabaseAnonKey: "eyJ...",
+    metaRespostas:   300,
+    ticketMinimo:    150,
+    webhookUrl:      ""
+  };
+  Salve. O quiz e o painel leem daqui — não precisa mexer em mais nada.
+
+PASSO 6 — TESTAR LOCAL
+  0. ANTES DE TUDO: abra diagnostico.html e clique em "Rodar diagnóstico".
+     Ele testa conexão, tabelas, RLS e uma gravação real. Tudo verde = pode seguir.
+     Se algo ficar vermelho, a mensagem exata aparece ali.
+  1. Abra index.html e responda o quiz até o fim (com um cadastro de teste)
+  2. A faixa "Modo demonstração" deve desaparecer
+  3. Supabase → Table Editor → leads: o cadastro deve estar lá
+  4. Abra admin.html, entre com seu e-mail/senha: o lead deve aparecer
+  5. Clique no lead → teste mudar status e salvar anotação
+  6. Ao terminar, rode limpar-testes.sql para apagar os registros de teste
+
+PASSO 7 — PUBLICAR
+  Vercel (recomendado no começo):
+    1. vercel.com → Add New → Project → arraste a pasta BORAE
+    2. Framework Preset: Other. Build: vazio. Output: ./
+    3. Deploy. O link fica pronto em segundos.
+    4. Settings → Domains → adicione seu domínio e siga o DNS.
+  Hostinger (depois):
+    1. hPanel → Gerenciador de Arquivos → public_html
+    2. Envie index.html, admin.html, config.js, img/ (supabase.sql e guias NÃO
+       precisam ir para o servidor)
+    3. Ative o SSL gratuito no hPanel.
+  Importante: index.html, admin.html e config.js precisam estar na MESMA pasta.
+
+PASSO 8 — FECHAR O CADASTRO PÚBLICO
+  Authentication → Sign In / Providers → desmarque "Allow new users to sign up".
+  Assim ninguém cria conta sozinho; só o usuário que você criou entra.
+
+PASSO 9 — PROVAR QUE A RLS ESTÁ FUNCIONANDO (faça esse teste)
+  Com a chave anon (a pública, que fica no site), tente LER os leads:
+    curl "https://SEU-PROJETO.supabase.co/rest/v1/leads?select=nome" \
+         -H "apikey: SUA_ANON_KEY" \
+         -H "Authorization: Bearer SUA_ANON_KEY"
+  Resposta esperada: [] (lista vazia). Se vier nome de alguém, PARE e revise
+  as policies do supabase.sql antes de rodar tráfego.
+  Teste também abrir admin.html numa janela anônima: deve pedir login.
+
+PASSO 10 — ROTINA E LGPD
+  - Backup: Table Editor → leads → Export CSV (semanal). No plano Pro há backup
+    automático diário. Anote a data do último export.
+  - Exclusão: use o botão "Excluir (LGPD)" no painel — apaga o registro do banco.
+  - Retenção: defina na Política de Privacidade um prazo (ex.: 24 meses) e
+    cumpra com uma limpeza periódica.
+  - Compartilhamento com terceiros: qualquer ferramenta nova que leia esse banco
+    entra na política.
+  - Se a chave anon vazar: Settings → API → Rotate. Não há dano direto (ela só
+    insere), mas troque por higiene.
+
+MIGRAR OS LEADS DO MODO DEMONSTRAÇÃO
+  Os cadastros feitos antes do banco ficaram no navegador.
+  1. Abra index.html#painel → "Baixar leads (CSV)"
+  2. Supabase → Table Editor → leads → Insert → Import data from CSV
+  3. Confira o mapeamento das colunas (nomes iguais aos do CSV)
+
+PROBLEMAS COMUNS
+  "Banco não configurado" no login .......... config.js vazio ou com URL errada
+  Faixa "Modo demonstração" aparece ......... config.js vazio NA PÁGINA PUBLICADA
+                                              (o arquivo local pode estar certo e o
+                                              servidor com a versão antiga: refaça o
+                                              deploy incluindo config.js)
+  Login: "Invalid login credentials" ........ usuário não confirmado ou senha errada
+  Painel carrega vazio ...................... falta policy de SELECT para authenticated
+  Lead não aparece .......................... RLS sem policy de INSERT, ou tabela
+                                              sem a constraint UNIQUE em session_id
+  42501 "new row violates row-level
+  security policy" .......................... falta policy de INSERT, ou o código
+                                              está usando ON CONFLICT (que exige
+                                              policy de SELECT no anon). Rode
+                                              corrigir-permissoes.sql e use a versão
+                                              atual do index.html
+  Erro 400 ao inserir ....................... coluna nova no quiz e não no banco:
+                                              rode o ALTER TABLE correspondente
+  Quiz funciona mas nada chega .............. abra o console (F12): erro de CORS
+                                              indica URL errada; 401 indica chave errada;
+                                              mensagem "42501" indica permissão
+  Chave nova sb_publishable_ ................ funciona só no header "apikey".
+                                              O código já trata isso (não envia
+                                              Authorization com essa chave).
+
+CUSTO
+  Free: 500 MB, 50 mil usuários ativos/mês, pausa após 7 dias sem uso (reativa
+  no painel). Para tráfego pago contínuo, o Pro (US$ 25/mês) evita a pausa.
+  Vercel Free atende o site estático; Hostinger já está pago.
