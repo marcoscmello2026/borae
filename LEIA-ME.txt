@@ -7,7 +7,10 @@ Coloque estes arquivos JUNTOS na mesma pasta:
   config.js               onde ficam a URL e a chave do banco
   diagnostico.html        testa conexão, permissões e gravação (use primeiro)
   img/logo-borae.png      logo usado pelo painel
+  img/favicon-*.png       ícones da aba do navegador (32, 64, 180, 192)
+  img/fotos/*.jpg         fotos dos destinos (o nome do arquivo é a chave do destino)
   supabase.sql            script do banco (roda uma vez, no Supabase)
+  migracao-v4.sql         adiciona o campo de opt-in de novidades (roda uma vez)
   corrigir-permissoes.sql conserta as policies (só se o diagnóstico acusar 42501)
   limpar-testes.sql       apaga registros de teste
   GUIA-SUPABASE.txt       passo a passo de implantação
@@ -91,6 +94,7 @@ Se o envio falhar, o lead fica salvo no navegador e é reenviado sozinho.
 --------------------------------------------------------------------------
  [ ] Confirmar número de WhatsApp (está o do material: 71 99999-0000)
  [ ] Confirmar e-mail e site
+ [ ] Rodar migracao-v4.sql (campo de opt-in de novidades)
  [ ] Revisar os valores "a partir de" de cada destino
  [ ] Preencher razão social, CNPJ e prazo de retenção na Política de Privacidade
  [ ] Fazer o teste da PASSO 9 do GUIA-SUPABASE (a chave anon não pode ler leads)

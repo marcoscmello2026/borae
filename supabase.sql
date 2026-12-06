@@ -55,6 +55,7 @@ create table if not exists public.leads (
 
   consentimento_contato       boolean,
   consentimento_data_hora     timestamptz,
+  consentimento_marketing     boolean not null default false,
   consentimento_rastreamento  boolean,
   versao_politica_privacidade text,
 

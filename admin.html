@@ -6,7 +6,8 @@
 <title>Boraê · Painel administrativo</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#7A1F1F">
-<link rel="icon" href="img/logo-borae.png">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/favicon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -338,14 +339,14 @@ function dadosExemplo(){
     leads.push({
       id:"demo-lead-"+i, data_hora_cadastro:quando, session_id:"demo-"+i,
       nome: nomes[i % nomes.length], whatsapp:"+55719" + String(80000000 + i*137).slice(0,8),
-      email: "", destino_prioritario:d, valor_destino_prioritario:189, destinos_selecionados:d,
+      email: "", destino_prioritario:d, destinos_selecionados:d,
       formato_viagem:formatos[i%4], tipo_experiencia:exp[i%5], companhia:"Com amigos",
       quantidade_passageiros:"3 a 4 pessoas", passageiros_min:3, passageiros_max:4, potencial_grupo:true,
       faixa_investimento:invest, valor_minimo_declarado:150, orcamento_compativel:compat, ticket_minimo_aplicado:150,
       intencao_viagem:prazos[i%5], prazo_dias:[30,30,90,180,null][i%5], cidade_embarque:"Salvador",
       objecao_principal:obj[i%5], perfil_recomendado:"Explorador Tropical", destinos_recomendados:d,
       destino_match_pct:88, lead_score:55+(i%45), classificacao_comercial:compat?(["QUENTE","MORNO"][i%2]):"FRIO",
-      receita_potencial:4*189, utm_source:origens[i%4], utm_medium:"cpc", utm_campaign:"lancamento",
+      receita_potencial:4*199, utm_source:origens[i%4], utm_medium:"cpc", utm_campaign:"lancamento",
       fbclid:"", referrer:"", dispositivo: i%3 ? "mobile":"desktop",
       consentimento_contato:true, consentimento_rastreamento:true, versao_politica_privacidade:"2026-12-v2",
       status:["novo","novo","contatado","qualificado","sem_resposta","perdido"][i%6], observacao:""
@@ -427,7 +428,7 @@ function render(){
   const respostas = respostasFiltradas();
   const baseQ = Math.max(respostas.length, leads.length);
   const receita = leads.reduce((s,l)=>s+(Number(l.receita_potencial)||0),0);
-  const ticket = leads.length ? Math.round(leads.reduce((s,l)=>s+(Number(l.valor_destino_prioritario)||0),0)/leads.length) : 0;
+  const ticket = leads.length ? Math.round(leads.reduce((s,l)=>s+(Number(l.valor_minimo_declarado)||0),0)/leads.length) : 0;
   const quentes = leads.filter(l=>l.classificacao_comercial==="QUENTE").length;
   const compativeis = leads.filter(l=>l.orcamento_compativel).length;
   const novos = leads.filter(l=>(l.status||"novo")==="novo").length;
@@ -438,8 +439,8 @@ function render(){
     <div class="kpi"><b>${leads.length}</b><small>Leads</small></div>
     <div class="kpi"><b>${conv}%</b><small>Conversão p/ lead</small></div>
     <div class="kpi"><b>${quentes}</b><small>Leads quentes</small></div>
-    <div class="kpi"><b>${dinheiro(ticket)}</b><small>Ticket médio</small></div>
-    <div class="kpi"><b>${dinheiro(receita)}</b><small>Receita potencial</small></div>
+    <div class="kpi"><b>${dinheiro(ticket)}</b><small>Piso médio declarado</small></div>
+    <div class="kpi"><b>${dinheiro(receita)}</b><small>Potencial declarado</small></div>
     <div class="kpi"><b>${compativeis}</b><small>Aceitam ≥ ${dinheiro(CFG.ticketMinimo)}</small></div>
     <div class="kpi ${novos?'destaque':''}"><b>${novos}</b><small>Sem contato</small></div>`;
 
@@ -493,7 +494,7 @@ function abrirDrawer(lead){
       ${campo("WhatsApp", l.whatsapp)}
       ${campo("E-mail", l.email)}
       ${campo("Destino prioritário", l.destino_prioritario)}
-      ${campo("Valor do destino", l.valor_destino_prioritario ? dinheiro(l.valor_destino_prioritario) : "")}
+      ${campo("Piso declarado", l.valor_minimo_declarado ? dinheiro(l.valor_minimo_declarado) : "")}
       ${campo("Destinos escolhidos", l.destinos_selecionados)}
       ${campo("Formato", l.formato_viagem)}
       ${campo("Experiência", l.tipo_experiencia)}
@@ -505,7 +506,7 @@ function abrirDrawer(lead){
       ${campo("Objeção", l.objecao_principal)}
       ${campo("Perfil", l.perfil_recomendado)}
       ${campo("Orçamento compatível", l.orcamento_compativel ? "Sim" : "Não")}
-      ${campo("Receita potencial", l.receita_potencial ? dinheiro(l.receita_potencial) : "")}
+      ${campo("Potencial declarado", l.receita_potencial ? dinheiro(l.receita_potencial) : "")}
       ${campo("Aceita novidades", l.consentimento_marketing ? "Sim" : "Não")}
       ${campo("Origem", [l.utm_source,l.utm_medium,l.utm_campaign].filter(Boolean).join(" / "))}
       ${campo("Dispositivo", l.dispositivo)}
@@ -559,7 +560,7 @@ function baixar(nome, texto){
   a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 1500);
 }
-const COLUNAS_LEAD = ["data_hora_cadastro","nome","whatsapp","email","destino_prioritario","valor_destino_prioritario","destinos_selecionados","formato_viagem","tipo_experiencia","companhia","quantidade_passageiros","passageiros_min","passageiros_max","faixa_investimento","valor_minimo_declarado","orcamento_compativel","intencao_viagem","prazo_dias","cidade_embarque","objecao_principal","perfil_recomendado","destinos_recomendados","destino_match_pct","lead_score","classificacao_comercial","receita_potencial","status","observacao","utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid","referrer","dispositivo","consentimento_contato","consentimento_marketing","consentimento_rastreamento","versao_politica_privacidade","session_id"];
+const COLUNAS_LEAD = ["data_hora_cadastro","nome","whatsapp","email","destino_prioritario","destinos_selecionados","formato_viagem","tipo_experiencia","companhia","quantidade_passageiros","passageiros_min","passageiros_max","faixa_investimento","valor_minimo_declarado","orcamento_compativel","intencao_viagem","prazo_dias","cidade_embarque","objecao_principal","perfil_recomendado","destinos_recomendados","destino_match_pct","lead_score","classificacao_comercial","receita_potencial","status","observacao","utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid","referrer","dispositivo","consentimento_contato","consentimento_marketing","consentimento_rastreamento","versao_politica_privacidade","session_id"];
 const COLUNAS_RESPOSTA = ["quando","session_id","destinos","formato","experiencia","companhia","quantidade","investimento","prazo","embarque","perfil","destino_topo","valor_topo","classificacao","score","utm_source"];
 
 /* ===================== TELAS ===================== */
