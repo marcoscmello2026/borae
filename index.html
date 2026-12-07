@@ -102,8 +102,8 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .beneficios svg{display:block;margin:0 auto 7px;color:var(--laranja)}
 .nota{text-align:center;font-size:.78rem;color:var(--suave);margin-top:12px;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px}
 .nota span{display:inline-flex;align-items:center;gap:5px}
-.prova{margin-top:18px;display:inline-flex;align-items:center;gap:9px;font-size:.78rem;font-weight:600;color:var(--vinho);text-decoration:none;background:rgba(255,255,255,.7);border:1px solid var(--linha);border-radius:99px;padding:7px 14px 7px 8px}
-.prova .ponto{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#E1306C,#F77737,#FCAF45);flex:none;display:grid;place-items:center;color:#fff}
+.prova{margin-top:18px;display:inline-flex;align-items:center;gap:9px;font-size:.78rem;font-weight:600;color:var(--vinho);background:rgba(255,255,255,.7);border:1px solid var(--linha);border-radius:99px;padding:7px 14px 7px 8px}
+.prova .ponto{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--laranja),var(--amarelo));flex:none;display:grid;place-items:center;color:#fff}
 .prova b{font-weight:800}
 @media(min-width:900px){
   .hero{grid-template-columns:1.05fr .95fr;gap:52px;align-items:center;padding-top:12px}
@@ -364,7 +364,6 @@ dialog.saida .saida-txt{font-size:.85rem;color:var(--suave);margin-bottom:18px;l
     <div class="links">
       <button type="button" data-acao="politica">Política de privacidade</button>
       <button type="button" data-acao="cookies" id="btnCookies" hidden>Preferências de rastreamento</button>
-      <button type="button" data-acao="painel" hidden id="btnPainel">Painel da equipe</button>
     </div>
     <p style="font-size:.68rem;opacity:.75">© <span id="ano"></span> Boraê Viagens. Todos os direitos reservados.</p>
   </div>
@@ -424,9 +423,8 @@ dialog.saida .saida-txt{font-size:.85rem;color:var(--suave);margin-bottom:18px;l
 const NEGOCIO = {
   nome: "Boraê Viagens",
   site: "https://www.boraeviagens.com.br",
-  instagram: "https://www.instagram.com/boraeviagens",
-  instagramHandle: "@boraeviagens",
-  seguidores: "18,7 mil",              // prova social do perfil no Instagram
+  instagram: "https://www.instagram.com/viajeborae",
+  instagramHandle: "@viajeborae",
   whatsapp: "5571999990000",           // CONFIRMAR: número comercial com DDI+DDD
   email: "contato@boraeviagens.com.br",// CONFIRMAR
   cidadeBase: "Salvador · Bahia",
@@ -1023,10 +1021,10 @@ function telaInicio(app){
         </ul>
         <button type="button" class="btn" id="comecar">QUERO DESCOBRIR MEU DESTINO ${ico(ICONES.seta,20)}</button>
         <div class="nota"><span>${ico(ICONES.check,14)} Menos de 1 minuto</span><span>${ico(ICONES.check,14)} Gratuito</span><span>${ico(ICONES.check,14)} Sem compromisso</span></div>
-        <a class="prova" href="${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener">
-          <span class="ponto">${ico(ICONES.instagram,14)}</span>
-          <span><b>${esc(NEGOCIO.seguidores)}</b> viajantes acompanham a Boraê no Instagram</span>
-        </a>
+        <p class="prova">
+          <span class="ponto">${ico(ICONES.grupo,14)}</span>
+          <span><b>Primeira turma</b> · vagas limitadas</span>
+        </p>
       </div>
       <div class="hero-foto">${foto("hero",true)}
         <div class="chips"><span>${esc(NEGOCIO.cidadeBase.split(" · ")[0])}</span><span>Transporte incluso</span><span>Guia local</span></div>
@@ -1786,9 +1784,6 @@ document.addEventListener("click", e => {
     $("#btnCookies").hidden = !CONFIG.rastreamento.exigirConsentimento;
     if(CONFIG.rastreamento.exigirConsentimento && !Tracking.escolha()) mostrarCookies(true);
   }
-
-  const temDados = lerFila().length > 0 || (loja.ler("localStorage", CHAVE_RESPOSTAS)||[]).length > 0;
-  $("#btnPainel").hidden = !(temDados || location.hash === "#painel" || /painel=1/.test(location.search));
 
   if(estado.enviado) estado.tela = "sucesso";
   else if(estado.tela === "sucesso") estado.tela = "inicio";
